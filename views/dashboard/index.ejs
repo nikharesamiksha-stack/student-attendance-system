@@ -1,0 +1,413 @@
+<%- include('../partials/head') %>
+<body class="app-body">
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <div class="app-main">
+      <%- include('../partials/topbar') %>
+
+      <main class="page" id="main">
+        <%- include('../partials/flash') %>
+
+        <%
+          const stats = data.stats;
+          const today = stats.today;
+          const overall = stats.overall;
+          const weekTotal = data.weekly.reduce(function (sum, day) { return sum + day.total; }, 0);
+          const actionClass = data.todayClasses.find(function (item) { return item.status !== 'cancelled' && item.attendance.total === 0; })
+            || data.todayClasses.find(function (item) { return item.status !== 'cancelled'; });
+          const pPresent = today.total ? (today.present / today.total) * 100 : 0;
+          const pLate = today.total ? (today.late / today.total) * 100 : 0;
+          const donutGradient = today.total
+            ? 'conic-gradient(#2f9e77 0 ' + pPresent + '%, #e7a23c ' + pPresent + '% ' + (pPresent + pLate) + '%, #e26d6d ' + (pPresent + pLate) + '% 100%)'
+            : 'conic-gradient(#edf0f6 0 100%)';
+          function classBadge(status) {
+            if (status === 'completed') return 'badge--mint';
+            if (status === 'cancelled') return 'badge--rose';
+            return 'badge--sky';
+          }
+          const todayPerf = performance(today.percentage);
+        %>
+
+        <!-- Welcome -->
+        <section class="welcome-card">
+          <div class="welcome-card__content">
+            <p class="eyebrow eyebrow--indigo"><span class="pulse-dot" aria-hidden="true"></span><%= data.todayLabel %></p>
+            <h2 class="welcome-card__title">
+              <%= greeting %>, <%= adminFirstName %>
+              <span class="welcome-card__spark" aria-hidden="true"><%- icon('sparkles', 22) %></span>
+            </h2>
+            <p class="welcome-card__text">
+              <% if (stats.classes.today > 0) { %>
+                You have <strong><%= stats.classes.today %> <%= pluralize(stats.classes.today, 'class', 'classes') %></strong> on the schedule today, and <strong><%= today.markedClasses %></strong> already marked.
+              <% } else { %>
+                There are no classes on today's schedule. A good moment to review attendance trends or plan the week ahead.
+              <% } %>
+            </p>
+            <div class="welcome-card__actions">
+              <% if (actionClass) { %>
+                <a class="btn btn--primary" href="/classes/<%= actionClass._id %>/attendance">
+                  <%- icon('checkCircle', 18) %>
+                  <%= actionClass.attendance.total === 0 ? "Mark today's attendance" : 'Open attendance' %>
+                </a>
+              <% } else { %>
+                <a class="btn btn--primary" href="/classes/new">
+                  <%- icon('plus', 18) %> Schedule a class
+                </a>
+              <% } %>
+              <a class="btn btn--soft" href="/reports">
+                <%- icon('reports', 18) %> View reports
+              </a>
+            </div>
+          </div>
+
+          <div class="welcome-card__art" aria-hidden="true">
+            <span class="welcome-orbit welcome-orbit--one"></span>
+            <span class="welcome-orbit welcome-orbit--two"></span>
+            <span class="welcome-blob welcome-blob--mint"></span>
+            <span class="welcome-blob welcome-blob--peach"></span>
+            <div class="welcome-chip welcome-chip--top">
+              <span class="welcome-chip__icon"><%- icon('students', 18) %></span>
+              <span><small>Active students</small><strong><%= stats.students.total %></strong></span>
+            </div>
+            <div class="welcome-chip welcome-chip--bottom">
+              <span class="welcome-chip__icon welcome-chip__icon--mint"><%- icon('trendingUp', 18) %></span>
+              <span><small>Overall attendance</small><strong><%= overall.percentage %>%</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Key stats -->
+        <section class="stats-grid" aria-label="Key statistics">
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--indigo"><%- icon('students', 20) %></span>
+              <span class="stat-card__tag">Students</span>
+            </div>
+            <p class="stat-card__value"><%= stats.students.total %></p>
+            <p class="stat-card__label">Total active students</p>
+            <p class="stat-card__foot">
+              <% if (stats.students.newThisMonth > 0) { %>
+                <span class="trend-pill trend-pill--mint"><%- icon('trendingUp', 12) %> +<%= stats.students.newThisMonth %></span> joined this month
+              <% } else { %>
+                No new students this month
+              <% } %>
+            </p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--peach"><%- icon('classes', 20) %></span>
+              <span class="stat-card__tag">Classes</span>
+            </div>
+            <p class="stat-card__value"><%= stats.classes.total %></p>
+            <p class="stat-card__label">Total classes conducted</p>
+            <p class="stat-card__foot"><span class="trend-pill trend-pill--peach"><%= stats.classes.thisMonth %></span> scheduled this month</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--mint"><%- icon('checkCircle', 20) %></span>
+              <span class="stat-card__tag">Today</span>
+            </div>
+            <p class="stat-card__value"><%= today.total ? today.percentage + '%' : '—' %></p>
+            <p class="stat-card__label">Today's attendance</p>
+            <p class="stat-card__foot">
+              <% if (today.total) { %>
+                <span class="trend-pill trend-pill--mint"><%= today.attended %> / <%= today.total %></span> students attended
+              <% } else { %>
+                No attendance marked today yet
+              <% } %>
+            </p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--lavender"><%- icon('reports', 20) %></span>
+              <span class="stat-card__tag">Overall</span>
+            </div>
+            <p class="stat-card__value"><%= overall.total ? overall.percentage + '%' : '—' %></p>
+            <p class="stat-card__label">Overall attendance rate</p>
+            <p class="stat-card__foot">
+              <% if (overall.total) { %>
+                Based on <strong><%= overall.total %></strong> attendance records
+              <% } else { %>
+                Mark a class to start tracking
+              <% } %>
+            </p>
+          </article>
+        </section>
+
+        <!-- Trend + today's snapshot -->
+        <section class="grid grid--dashboard">
+          <article class="card chart-card">
+            <div class="card__head">
+              <div>
+                <p class="eyebrow">Last 7 days</p>
+                <h3 class="card__title">Attendance trend</h3>
+                <p class="card__sub">Daily attendance rate across marked classes.</p>
+              </div>
+              <div class="chart-legend" aria-hidden="true">
+                <span><i class="legend-dot legend-dot--indigo"></i> Attendance rate</span>
+                <span><i class="legend-dot legend-dot--mint"></i> Today</span>
+              </div>
+            </div>
+
+            <% if (weekTotal > 0) { %>
+              <div class="bar-chart" role="img" aria-label="Attendance rate for each of the last seven days">
+                <% data.weekly.forEach(function (day) { %>
+                  <div class="bar-chart__col <%= day.isToday ? 'is-today' : '' %>">
+                    <span class="bar-chart__value"><%= day.total ? day.percentage + '%' : '–' %></span>
+                    <div class="bar-chart__track">
+                      <span class="bar-chart__bar" style="height: <%= day.total ? Math.max(day.percentage, 5) : 0 %>%;"></span>
+                    </div>
+                    <span class="bar-chart__day"><strong><%= day.weekday %></strong><small><%= day.shortLabel %></small></span>
+                  </div>
+                <% }); %>
+              </div>
+              <div class="chart-foot">
+                <span><%- icon('info', 14) %> Late arrivals are counted as attended in the attendance rate.</span>
+                <a class="text-link" href="/reports">Full report <%- icon('arrowRight', 14) %></a>
+              </div>
+            <% } else { %>
+              <div class="empty-state empty-state--compact">
+                <span class="empty-state__icon"><%- icon('calendar', 26) %></span>
+                <h4>No attendance data yet</h4>
+                <p>Once you mark a class, the last seven days will appear here as a simple bar chart.</p>
+                <a class="btn btn--soft btn--sm" href="/classes">Go to classes</a>
+              </div>
+            <% } %>
+          </article>
+
+          <article class="card snapshot-card">
+            <div class="card__head">
+              <div>
+                <p class="eyebrow">Live snapshot</p>
+                <h3 class="card__title">Today's attendance</h3>
+              </div>
+              <span class="badge badge--<%= today.total ? todayPerf.className : 'neutral' %>"><%= today.total ? todayPerf.label : 'No data' %></span>
+            </div>
+
+            <div class="donut-wrap">
+              <div class="donut" style="background: <%= donutGradient %>;" role="img" aria-label="Today's attendance: <%= today.percentage %>%">
+                <div class="donut__hole">
+                  <strong><%= today.total ? today.percentage + '%' : '—' %></strong>
+                  <span>attended</span>
+                </div>
+              </div>
+            </div>
+
+            <ul class="snapshot-legend">
+              <li>
+                <span class="snapshot-legend__key"><i class="legend-dot legend-dot--mint"></i> Present</span>
+                <strong><%= today.present %></strong>
+              </li>
+              <li>
+                <span class="snapshot-legend__key"><i class="legend-dot legend-dot--amber"></i> Late</span>
+                <strong><%= today.late %></strong>
+              </li>
+              <li>
+                <span class="snapshot-legend__key"><i class="legend-dot legend-dot--rose"></i> Absent</span>
+                <strong><%= today.absent %></strong>
+              </li>
+            </ul>
+
+            <p class="snapshot-card__note">
+              <%- icon('calendar', 15) %>
+              <span><strong><%= today.markedClasses %></strong> of <strong><%= today.totalClasses %></strong> <%= pluralize(today.totalClasses, 'class') %> marked today</span>
+            </p>
+          </article>
+        </section>
+
+        <!-- Today's schedule + needs attention -->
+        <section class="grid grid--halves">
+          <article class="card">
+            <div class="card__head">
+              <div>
+                <p class="eyebrow">Today</p>
+                <h3 class="card__title">Class schedule</h3>
+              </div>
+              <a class="text-link" href="/classes">All classes <%- icon('arrowRight', 14) %></a>
+            </div>
+
+            <% if (data.todayClasses.length) { %>
+              <div class="schedule-list">
+                <% data.todayClasses.forEach(function (item) { %>
+                  <div class="schedule-item">
+                    <div class="schedule-item__time">
+                      <strong><%= formatTime(item.startTime) %></strong>
+                      <span><%= formatTime(item.endTime) %></span>
+                    </div>
+                    <div class="schedule-item__body">
+                      <div class="schedule-item__title">
+                        <h4><%= item.subject %></h4>
+                        <span class="badge <%= classBadge(item.status) %>"><%= classStatusLabel(item.status) %></span>
+                      </div>
+                      <p><%= item.department %> · Year <%= item.year %> · Section <%= item.section %><% if (item.topic) { %> · <%= item.topic %><% } %></p>
+                    </div>
+                    <div class="schedule-item__action">
+                      <% if (item.status === 'cancelled') { %>
+                        <span class="mark-state mark-state--muted">Cancelled</span>
+                      <% } else if (item.attendance.total > 0) { %>
+                        <span class="mark-state mark-state--done"><%- icon('check', 14) %> <%= item.attendance.percentage %>%</span>
+                        <a class="icon-button icon-button--sm" href="/classes/<%= item._id %>/attendance" aria-label="Update attendance for <%= item.subject %>" title="Update attendance"><%- icon('edit', 16) %></a>
+                      <% } else { %>
+                        <a class="btn btn--soft btn--xs" href="/classes/<%= item._id %>/attendance">Mark <%- icon('arrowRight', 13) %></a>
+                      <% } %>
+                    </div>
+                  </div>
+                <% }); %>
+              </div>
+            <% } else { %>
+              <div class="empty-state empty-state--compact">
+                <span class="empty-state__icon empty-state__icon--sky"><%- icon('calendar', 26) %></span>
+                <h4>Nothing scheduled for today</h4>
+                <p>Plan your next lecture and take attendance in a couple of clicks.</p>
+                <a class="btn btn--soft btn--sm" href="/classes/new"><%- icon('plus', 15) %> Schedule a class</a>
+              </div>
+            <% } %>
+          </article>
+
+          <article class="card">
+            <div class="card__head">
+              <div>
+                <p class="eyebrow">Low attendance</p>
+                <h3 class="card__title">Needs attention</h3>
+              </div>
+              <% if (stats.atRisk > 0) { %>
+                <span class="badge badge--rose"><%= stats.atRisk %> below 75%</span>
+              <% } %>
+            </div>
+
+            <% if (data.lowStudents.length) { %>
+              <div class="attention-list">
+                <% data.lowStudents.forEach(function (student) { %>
+                  <% const perf = performance(student.percentage); %>
+                  <a class="attention-item" href="/students/<%= student._id %>">
+                    <span class="avatar avatar--sm avatar--tone-<%= avatarTone(student.name) %>" aria-hidden="true"><%= initials(student.name) %></span>
+                    <span class="attention-item__main">
+                      <span class="attention-item__top">
+                        <strong><%= student.name %></strong>
+                        <span class="attention-item__pct attention-item__pct--<%= perf.className %>"><%= student.percentage %>%</span>
+                      </span>
+                      <span class="attention-item__meta"><%= student.rollNo %> · <%= student.department %> · Year <%= student.year %></span>
+                      <span class="progress progress--<%= perf.className %>"><span style="width: <%= student.percentage %>%;"></span></span>
+                    </span>
+                    <span class="attention-item__arrow"><%- icon('chevronRight', 16) %></span>
+                  </a>
+                <% }); %>
+              </div>
+              <p class="card__footnote"><%- icon('info', 14) %> Students below the 75% attendance mark appear here first.</p>
+            <% } else { %>
+              <div class="empty-state empty-state--compact">
+                <span class="empty-state__icon empty-state__icon--mint"><%- icon('shield', 26) %></span>
+                <h4>Everyone is on track</h4>
+                <p><%= overall.total ? 'No active student is below 75% attendance right now.' : 'Mark some classes to start tracking attendance percentages.' %></p>
+              </div>
+            <% } %>
+          </article>
+        </section>
+
+        <!-- Recent classes + department performance -->
+        <section class="grid grid--wide-left">
+          <article class="card card--table">
+            <div class="card__head">
+              <div>
+                <p class="eyebrow">Latest activity</p>
+                <h3 class="card__title">Recent classes</h3>
+              </div>
+              <a class="text-link" href="/classes">View all <%- icon('arrowRight', 14) %></a>
+            </div>
+
+            <% if (data.recentClasses.length) { %>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Date</th>
+                      <th scope="col">Class</th>
+                      <th scope="col">Group</th>
+                      <th scope="col">Attendance</th>
+                      <th scope="col">Status</th>
+                      <th scope="col"><span class="sr-only">Action</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% data.recentClasses.forEach(function (item) { %>
+                      <% const perf = performance(item.attendance.percentage); %>
+                      <tr>
+                        <td data-label="Date">
+                          <span class="cell-strong"><%= formatDate(item.date, 'short') %></span>
+                          <span class="cell-sub"><%= formatTime(item.startTime) %></span>
+                        </td>
+                        <td data-label="Class">
+                          <a class="cell-link" href="/classes/<%= item._id %>/attendance"><%= item.subject %></a>
+                          <% if (item.topic) { %><span class="cell-sub"><%= item.topic %></span><% } %>
+                        </td>
+                        <td data-label="Group"><span class="cell-strong"><%= item.department %></span><span class="cell-sub">Year <%= item.year %> · Sec <%= item.section %></span></td>
+                        <td data-label="Attendance">
+                          <% if (item.attendance.total > 0) { %>
+                            <div class="cell-progress">
+                              <span class="cell-progress__value"><%= item.attendance.percentage %>%</span>
+                              <span class="progress progress--<%= perf.className %>"><span style="width: <%= item.attendance.percentage %>%;"></span></span>
+                            </div>
+                            <span class="cell-sub"><%= item.attendance.attended %> of <%= item.attendance.total %> attended</span>
+                          <% } else { %>
+                            <span class="badge badge--neutral">Not marked</span>
+                          <% } %>
+                        </td>
+                        <td data-label="Status"><span class="badge <%= classBadge(item.status) %>"><%= classStatusLabel(item.status) %></span></td>
+                        <td data-label="Action" class="cell-action">
+                          <% if (item.status !== 'cancelled') { %>
+                            <a class="icon-button icon-button--sm" href="/classes/<%= item._id %>/attendance" aria-label="Open attendance for <%= item.subject %>" title="Open attendance"><%- icon('arrowUpRight', 16) %></a>
+                          <% } %>
+                        </td>
+                      </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+            <% } else { %>
+              <div class="empty-state empty-state--compact">
+                <span class="empty-state__icon"><%- icon('classes', 26) %></span>
+                <h4>No classes yet</h4>
+                <p>Schedule your first class to begin taking attendance.</p>
+                <a class="btn btn--soft btn--sm" href="/classes/new"><%- icon('plus', 15) %> Schedule a class</a>
+              </div>
+            <% } %>
+          </article>
+
+          <article class="card">
+            <div class="card__head">
+              <div>
+                <p class="eyebrow">By department</p>
+                <h3 class="card__title">Performance</h3>
+              </div>
+            </div>
+
+            <% if (data.departments.length) { %>
+              <div class="dept-list">
+                <% data.departments.forEach(function (dept) { %>
+                  <% const perf = performance(dept.percentage); %>
+                  <div class="dept-item">
+                    <div class="dept-item__top">
+                      <span class="dept-item__name"><span class="dept-chip"><%= dept.department %></span></span>
+                      <strong class="dept-item__pct"><%= dept.percentage %>%</strong>
+                    </div>
+                    <span class="progress progress--<%= perf.className %>"><span style="width: <%= dept.percentage %>%;"></span></span>
+                    <p class="dept-item__meta"><%= dept.attended %> attended out of <%= dept.total %> records · <span class="text-<%= perf.className %>"><%= perf.label %></span></p>
+                  </div>
+                <% }); %>
+              </div>
+            <% } else { %>
+              <div class="empty-state empty-state--compact">
+                <span class="empty-state__icon empty-state__icon--lavender"><%- icon('reports', 26) %></span>
+                <h4>No department data</h4>
+                <p>Department performance appears after the first attendance is saved.</p>
+              </div>
+            <% } %>
+          </article>
+        </section>
+      </main>
+
+      <%- include('../partials/app-end') %>

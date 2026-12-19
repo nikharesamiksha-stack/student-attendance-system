@@ -1,0 +1,163 @@
+<%- include('../partials/head') %>
+<body class="app-body">
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <div class="app-main">
+      <%- include('../partials/topbar') %>
+
+      <main class="page" id="main">
+        <%- include('../partials/flash') %>
+
+        <a class="back-link" href="/classes">
+          <%- icon('arrowLeft', 16) %> Back to classes
+        </a>
+
+        <%
+          const statusBadge = classSession.status === 'completed' ? 'badge--mint' : classSession.status === 'cancelled' ? 'badge--rose' : 'badge--sky';
+          const initialCounts = { present: 0, late: 0, absent: 0, unmarked: 0 };
+          records.forEach(function (record) {
+            if (record.status === 'present' || record.status === 'late' || record.status === 'absent') {
+              initialCounts[record.status] += 1;
+            } else {
+              initialCounts.unmarked += 1;
+            }
+          });
+        %>
+
+        <section class="card attendance-hero">
+          <div class="attendance-hero__main">
+            <div class="badge-row">
+              <span class="badge <%= statusBadge %>"><%= classStatusLabel(classSession.status) %></span>
+              <span class="badge badge--lavender"><%= classSession.department %> · Year <%= classSession.year %> · Sec <%= classSession.section %></span>
+            </div>
+            <h2 class="attendance-hero__title"><%= classSession.subject %></h2>
+            <% if (classSession.topic) { %>
+              <p class="attendance-hero__topic"><%= classSession.topic %></p>
+            <% } %>
+            <div class="attendance-hero__meta">
+              <span><%- icon('calendar', 16) %> <%= formatDate(classSession.date, 'long') %></span>
+              <span><%- icon('clock', 16) %> <%= formatTimeRange(classSession.startTime, classSession.endTime) %></span>
+              <span><%- icon('students', 16) %> <%= records.length %> <%= pluralize(records.length, 'student') %></span>
+            </div>
+          </div>
+
+          <div class="attendance-hero__side">
+            <div class="attendance-hero__count">
+              <strong><%= records.length %></strong>
+              <span>students in this class</span>
+            </div>
+            <% if (savedCount > 0) { %>
+              <span class="badge badge--mint"><i class="badge__dot"></i> Attendance saved</span>
+            <% } else { %>
+              <span class="badge badge--amber">Not marked yet</span>
+            <% } %>
+          </div>
+        </section>
+
+        <% if (classSession.status === 'cancelled') { %>
+          <div class="notice notice--rose">
+            <span class="notice__icon"><%- icon('alert', 21) %></span>
+            <div>
+              <h3>This class is cancelled</h3>
+              <p>Attendance cannot be marked for a cancelled class. Change its status to “Scheduled” or “Completed” if the class is happening after all.</p>
+            </div>
+            <a class="btn btn--secondary btn--sm" href="/classes/<%= classSession._id %>/edit"><%- icon('edit', 15) %> Edit class</a>
+          </div>
+        <% } else if (!records.length) { %>
+          <div class="card empty-state empty-state--large">
+            <span class="empty-state__icon empty-state__icon--indigo"><%- icon('students', 32) %></span>
+            <h3>No active students in this group</h3>
+            <p>
+              This class is for <strong><%= classSession.department %> · Year <%= classSession.year %> · Section <%= classSession.section %></strong>,
+              but there are no active students with those details yet.
+            </p>
+            <div class="empty-state__actions">
+              <a class="btn btn--primary btn--sm" href="/students/new"><%- icon('plus', 15) %> Add a student</a>
+              <a class="btn btn--secondary btn--sm" href="/classes/<%= classSession._id %>/edit"><%- icon('edit', 15) %> Change class group</a>
+            </div>
+          </div>
+        <% } else { %>
+          <form action="/classes/<%= classSession._id %>/attendance" method="POST" data-attendance-form novalidate>
+            <%- include('../partials/csrf') %>
+
+            <div class="notice notice--indigo attendance-hint">
+              <span class="notice__icon"><%- icon('info', 21) %></span>
+              <div>
+                <% if (savedCount > 0) { %>
+                  <h3>Updating saved attendance</h3>
+                  <p>Saved choices are loaded below. Change anyone who was marked incorrectly, then save again.</p>
+                <% } else { %>
+                  <h3>Quick marking is on</h3>
+                  <p>Everyone starts as <strong>Present</strong> so you only need to tap the students who were late or absent. Use “All present” or “Clear all” to reset the list.</p>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="card attendance-toolbar" data-attendance-toolbar>
+              <div class="attendance-counts" aria-live="polite" aria-label="Attendance totals">
+                <span class="count-pill count-pill--present"><i></i><strong data-count="present"><%= initialCounts.present %></strong> Present</span>
+                <span class="count-pill count-pill--late"><i></i><strong data-count="late"><%= initialCounts.late %></strong> Late</span>
+                <span class="count-pill count-pill--absent"><i></i><strong data-count="absent"><%= initialCounts.absent %></strong> Absent</span>
+                <span class="count-pill count-pill--unmarked"><i></i><strong data-count="unmarked"><%= initialCounts.unmarked %></strong> Unmarked</span>
+              </div>
+              <div class="attendance-toolbar__actions">
+                <button class="btn btn--secondary btn--xs" type="button" data-mark-all-present><%- icon('check', 14) %> All present</button>
+                <button class="btn btn--ghost btn--xs" type="button" data-clear-all>Clear all</button>
+              </div>
+            </div>
+
+            <div class="attendance-list">
+              <% records.forEach(function (record, index) { %>
+                <%
+                  const student = record.student;
+                  const id = String(student._id);
+                %>
+                <article class="attendance-row" data-attendance-row data-status="<%= record.status %>">
+                  <div class="attendance-row__student">
+                    <span class="attendance-row__number"><%= index + 1 %></span>
+                    <span class="avatar avatar--md avatar--tone-<%= avatarTone(student.name) %>" aria-hidden="true"><%= initials(student.name) %></span>
+                    <div class="attendance-row__who">
+                      <strong><%= student.name %></strong>
+                      <span><%= student.rollNo %></span>
+                    </div>
+                    <% if (record.isSaved) { %><span class="saved-tag" title="Previously saved">Saved</span><% } %>
+                  </div>
+
+                  <div class="attendance-row__status" role="radiogroup" aria-label="Attendance for <%= student.name %>">
+                    <label class="choice choice--present" for="present_<%= id %>">
+                      <input type="radio" id="present_<%= id %>" name="status_<%= id %>" value="present" <%= record.status === 'present' ? 'checked' : '' %> required>
+                      <span><%- icon('check', 15) %> Present</span>
+                    </label>
+                    <label class="choice choice--late" for="late_<%= id %>">
+                      <input type="radio" id="late_<%= id %>" name="status_<%= id %>" value="late" <%= record.status === 'late' ? 'checked' : '' %>>
+                      <span><%- icon('clock', 14) %> Late</span>
+                    </label>
+                    <label class="choice choice--absent" for="absent_<%= id %>">
+                      <input type="radio" id="absent_<%= id %>" name="status_<%= id %>" value="absent" <%= record.status === 'absent' ? 'checked' : '' %>>
+                      <span><%- icon('close', 14) %> Absent</span>
+                    </label>
+                  </div>
+
+                  <div class="attendance-row__note">
+                    <label class="sr-only" for="note_<%= id %>">Optional note for <%= student.name %></label>
+                    <input id="note_<%= id %>" name="note_<%= id %>" type="text" value="<%= record.note %>" maxlength="200" placeholder="Add a note (optional)" autocomplete="off">
+                  </div>
+                </article>
+              <% }); %>
+            </div>
+
+            <div class="card attendance-submit">
+              <p><%- icon('shield', 17) %> <span><strong><%= records.length %></strong> <%= pluralize(records.length, 'student') %> — all choices are saved together in one step.</span></p>
+              <div class="attendance-submit__actions">
+                <a class="btn btn--ghost" href="/classes">Cancel</a>
+                <button class="btn btn--primary btn--lg" type="submit">
+                  <%- icon('checkCircle', 18) %> Save attendance
+                </button>
+              </div>
+            </div>
+          </form>
+        <% } %>
+      </main>
+
+      <%- include('../partials/app-end') %>

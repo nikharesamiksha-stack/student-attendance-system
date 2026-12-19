@@ -1,0 +1,25 @@
+<header class="topbar">
+  <div class="topbar__left">
+    <button class="icon-button topbar__menu" type="button" data-sidebar-open aria-controls="sidebar" aria-expanded="false" aria-label="Open navigation">
+      <%- icon('menu', 21) %>
+    </button>
+    <div class="topbar__titles">
+      <p class="topbar__crumb"><span>Workspace</span><%- icon('chevronRight', 13) %><span><%= title %></span></p>
+      <h1 class="topbar__title"><%= title %></h1>
+    </div>
+  </div>
+
+  <div class="topbar__actions">
+    <a class="btn btn--primary btn--sm topbar__cta" href="/classes/new">
+      <%- icon('plus', 16) %>
+      <span>New class</span>
+    </a>
+    <div class="user-chip" title="<%= admin.name %>">
+      <span class="avatar avatar--md avatar--tone-<%= avatarTone(admin.name) %>" aria-hidden="true"><%= initials(admin.name) %></span>
+      <span class="user-chip__text">
+        <strong><%= admin.name %></strong>
+        <small>Administrator</small>
+      </span>
+    </div>
+  </div>
+</header>

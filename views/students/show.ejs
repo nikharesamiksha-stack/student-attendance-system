@@ -1,0 +1,237 @@
+<%- include('../partials/head') %>
+<body class="app-body">
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <div class="app-main">
+      <%- include('../partials/topbar') %>
+
+      <main class="page" id="main">
+        <%- include('../partials/flash') %>
+
+        <a class="back-link" href="/students">
+          <%- icon('arrowLeft', 16) %> Back to students
+        </a>
+
+        <section class="profile-hero card">
+          <div class="profile-hero__main">
+            <span class="avatar avatar--xl avatar--tone-<%= avatarTone(student.name) %>" aria-hidden="true"><%= initials(student.name) %></span>
+            <div class="profile-hero__info">
+              <div class="badge-row">
+                <span class="badge <%= student.status === 'active' ? 'badge--mint' : 'badge--neutral' %>"><i class="badge__dot"></i><%= student.status === 'active' ? 'Active student' : 'Inactive student' %></span>
+                <span class="badge badge--lavender"><%= student.department %></span>
+                <span class="badge badge--sky">Year <%= student.year %></span>
+                <span class="badge badge--peach">Section <%= student.section %></span>
+              </div>
+              <h2 class="profile-hero__name"><%= student.name %></h2>
+              <p class="profile-hero__roll"><%- icon('hash', 15) %> <%= student.rollNo %></p>
+              <div class="profile-hero__contact">
+                <a href="mailto:<%= student.email %>"><%- icon('mail', 15) %> <%= student.email %></a>
+                <% if (student.phone) { %>
+                  <a href="tel:<%= student.phone.replace(/[^0-9+]/g, '') %>"><%- icon('phone', 15) %> <%= student.phone %></a>
+                <% } else { %>
+                  <span class="muted"><%- icon('phone', 15) %> No phone number</span>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-hero__actions">
+            <a class="btn btn--secondary btn--sm" href="/students/<%= student._id %>/edit"><%- icon('edit', 15) %> Edit details</a>
+            <form action="/students/<%= student._id %>/delete" method="POST" data-confirm="Remove <%= student.name %>? This will also delete all of their attendance records.">
+              <%- include('../partials/csrf') %>
+              <button class="btn btn--danger-soft btn--sm" type="submit"><%- icon('trash', 15) %> Delete</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Student attendance summary">
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--indigo"><%- icon('reports', 20) %></span>
+              <span class="badge badge--<%= perf.className %>"><%= perf.label %></span>
+            </div>
+            <p class="stat-card__value"><%= summary.total ? summary.percentage + '%' : '—' %></p>
+            <p class="stat-card__label">Attendance rate</p>
+            <p class="stat-card__foot"><%= summary.attended %> attended out of <%= summary.total %> marked</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--mint"><%- icon('checkCircle', 20) %></span>
+              <span class="stat-card__tag">Attended</span>
+            </div>
+            <p class="stat-card__value"><%= summary.attended %></p>
+            <p class="stat-card__label">Classes attended</p>
+            <p class="stat-card__foot"><%= summary.present %> present + <%= summary.late %> late</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--rose"><%- icon('xCircle', 20) %></span>
+              <span class="stat-card__tag">Missed</span>
+            </div>
+            <p class="stat-card__value"><%= summary.absent %></p>
+            <p class="stat-card__label">Classes missed</p>
+            <p class="stat-card__foot"><%= summary.total ? Math.round((summary.absent / summary.total) * 100) : 0 %>% of marked classes</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--amber"><%- icon('clock', 20) %></span>
+              <span class="stat-card__tag">Late</span>
+            </div>
+            <p class="stat-card__value"><%= summary.late %></p>
+            <p class="stat-card__label">Late arrivals</p>
+            <p class="stat-card__foot">Counted as attended in the rate</p>
+          </article>
+        </section>
+
+        <section class="grid grid--wide-left">
+          <article class="card">
+            <div class="card__head">
+              <div>
+                <p class="eyebrow">Subject-wise</p>
+                <h3 class="card__title">Attendance by subject</h3>
+                <p class="card__sub">Where this student is doing well and where they may need support.</p>
+              </div>
+            </div>
+
+            <% if (subjects.length) { %>
+              <div class="subject-list">
+                <% subjects.forEach(function (subject) { %>
+                  <% const subjectPerf = performance(subject.percentage); %>
+                  <div class="subject-row">
+                    <div class="subject-row__top">
+                      <div>
+                        <strong><%= subject.subject %></strong>
+                        <span class="subject-row__meta"><%= subject.attended %> of <%= subject.total %> classes attended · <%= subject.absent %> absent</span>
+                      </div>
+                      <span class="subject-row__pct text-<%= subjectPerf.className %>"><%= subject.percentage %>%</span>
+                    </div>
+                    <span class="progress progress--<%= subjectPerf.className %>"><span style="width: <%= subject.percentage %>%;"></span></span>
+                  </div>
+                <% }); %>
+              </div>
+            <% } else { %>
+              <div class="empty-state empty-state--compact">
+                <span class="empty-state__icon empty-state__icon--lavender"><%- icon('classes', 26) %></span>
+                <h4>No subject data yet</h4>
+                <p>Attendance appears here after this student's first marked class.</p>
+              </div>
+            <% } %>
+          </article>
+
+          <article class="card">
+            <div class="card__head">
+              <div>
+                <p class="eyebrow">Overall</p>
+                <h3 class="card__title">Attendance mix</h3>
+              </div>
+            </div>
+
+            <% if (summary.total > 0) { %>
+              <% const presentWidth = (summary.present / summary.total) * 100; %>
+              <% const lateWidth = (summary.late / summary.total) * 100; %>
+              <% const absentWidth = (summary.absent / summary.total) * 100; %>
+              <div class="mix-bar" role="img" aria-label="<%= summary.present %> present, <%= summary.late %> late and <%= summary.absent %> absent">
+                <span class="mix-bar__present" style="width: <%= presentWidth %>%;"></span>
+                <span class="mix-bar__late" style="width: <%= lateWidth %>%;"></span>
+                <span class="mix-bar__absent" style="width: <%= absentWidth %>%;"></span>
+              </div>
+
+              <ul class="mix-legend">
+                <li>
+                  <span><i class="legend-dot legend-dot--mint"></i> Present</span>
+                  <strong><%= summary.present %> <small>(<%= Math.round(presentWidth) %>%)</small></strong>
+                </li>
+                <li>
+                  <span><i class="legend-dot legend-dot--amber"></i> Late</span>
+                  <strong><%= summary.late %> <small>(<%= Math.round(lateWidth) %>%)</small></strong>
+                </li>
+                <li>
+                  <span><i class="legend-dot legend-dot--rose"></i> Absent</span>
+                  <strong><%= summary.absent %> <small>(<%= Math.round(absentWidth) %>%)</small></strong>
+                </li>
+              </ul>
+
+              <div class="callout callout--<%= perf.className %>">
+                <span class="callout__icon"><%- icon(perf.className === 'danger' || perf.className === 'warning' ? 'alert' : 'shield', 18) %></span>
+                <p>
+                  <% if (summary.percentage < 60) { %>
+                    This student is below 60% attendance. A conversation and a support plan are recommended.
+                  <% } else if (summary.percentage < 75) { %>
+                    This student is below the 75% attendance mark. Keep a close eye on upcoming classes.
+                  <% } else { %>
+                    This student is meeting the 75% attendance requirement. Keep up the good work.
+                  <% } %>
+                </p>
+              </div>
+            <% } else { %>
+              <div class="empty-state empty-state--compact">
+                <span class="empty-state__icon"><%- icon('clipboard', 26) %></span>
+                <h4>No attendance yet</h4>
+                <p>Mark a class for this student's group and the breakdown will appear here.</p>
+              </div>
+            <% } %>
+          </article>
+        </section>
+
+        <section class="card card--table">
+          <div class="card__head card__head--padded">
+            <div>
+              <p class="eyebrow">History</p>
+              <h3 class="card__title">Recent attendance</h3>
+              <p class="card__sub">
+                <% if (totalRecords > 0) { %>
+                  Showing the latest <%= records.length %> of <%= totalRecords %> <%= pluralize(totalRecords, 'record') %>.
+                <% } else { %>
+                  No attendance has been recorded for this student yet.
+                <% } %>
+              </p>
+            </div>
+          </div>
+
+          <% if (records.length) { %>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Subject</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% records.forEach(function (record) { %>
+                    <% const classInfo = record.class || {}; %>
+                    <tr>
+                      <td data-label="Date"><span class="cell-strong"><%= formatDate(classInfo.date, 'medium') %></span></td>
+                      <td data-label="Subject">
+                        <span class="cell-strong"><%= classInfo.subject || 'Class removed' %></span>
+                        <% if (classInfo.topic) { %><span class="cell-sub"><%= classInfo.topic %></span><% } %>
+                      </td>
+                      <td data-label="Time"><span class="cell-sub cell-sub--strong"><%= formatTimeRange(classInfo.startTime, classInfo.endTime) %></span></td>
+                      <td data-label="Status">
+                        <span class="badge badge--<%= record.status === 'present' ? 'mint' : record.status === 'late' ? 'amber' : 'rose' %>"><i class="badge__dot"></i><%= attendanceLabel(record.status) %></span>
+                      </td>
+                      <td data-label="Note"><span class="cell-note"><%= record.note || '—' %></span></td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <div class="empty-state empty-state--compact">
+              <span class="empty-state__icon"><%- icon('clipboard', 28) %></span>
+              <h4>No attendance history</h4>
+              <p>Once attendance is marked for this student's class, each entry will be listed here.</p>
+              <a class="btn btn--soft btn--sm" href="/classes">Go to classes</a>
+            </div>
+          <% } %>
+        </section>
+      </main>
+
+      <%- include('../partials/app-end') %>

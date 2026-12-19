@@ -1,0 +1,45 @@
+<%- include('partials/head') %>
+<body class="error-body">
+  <main class="error-page">
+    <a class="brand" href="<%= isAuthenticated ? '/dashboard' : '/login' %>" aria-label="Attendly home">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+          <path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="19.5" cy="5" r="2.2" fill="currentColor" opacity=".45"/>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">Attendly</span>
+        <span class="brand__tag">Attendance suite</span>
+      </span>
+    </a>
+
+    <section class="error-card">
+      <div class="error-art" aria-hidden="true">
+        <span class="error-art__ring"></span>
+        <span class="error-art__icon">
+          <%- icon(status === 404 ? 'search' : status === 403 ? 'shield' : 'alert', 34) %>
+        </span>
+        <span class="error-art__code"><%= status %></span>
+      </div>
+      <p class="eyebrow"><%= status === 404 ? 'Lost in the campus' : status === 403 ? 'Security check' : 'A small hiccup' %></p>
+      <h1><%= title %></h1>
+      <p class="error-card__message"><%= message %></p>
+      <div class="error-card__actions">
+        <a class="btn btn--primary" href="<%= isAuthenticated ? '/dashboard' : '/login' %>">
+          <%- icon(isAuthenticated ? 'dashboard' : 'lock', 17) %>
+          <%= isAuthenticated ? 'Back to dashboard' : 'Go to sign in' %>
+        </a>
+        <% if (isAuthenticated) { %>
+          <a class="btn btn--secondary" href="/students">Students</a>
+          <a class="btn btn--secondary" href="/reports">Reports</a>
+        <% } %>
+      </div>
+    </section>
+
+    <p class="error-page__foot">&copy; <%= currentYear %> Attendly <span aria-hidden="true">·</span> Student Attendance Management System</p>
+  </main>
+
+  <%- include('partials/scripts') %>
+</body>
+</html>

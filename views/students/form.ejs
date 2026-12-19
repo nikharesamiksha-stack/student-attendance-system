@@ -1,0 +1,149 @@
+<%- include('../partials/head') %>
+<body class="app-body">
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <div class="app-main">
+      <%- include('../partials/topbar') %>
+
+      <main class="page" id="main">
+        <%- include('../partials/flash') %>
+
+        <a class="back-link" href="<%= mode === 'edit' ? '/students/' + student._id : '/students' %>">
+          <%- icon('arrowLeft', 16) %> <%= mode === 'edit' ? 'Back to student profile' : 'Back to students' %>
+        </a>
+
+        <div class="page-heading">
+          <div>
+            <p class="page-heading__eyebrow"><%= mode === 'edit' ? 'Student record' : 'New admission' %></p>
+            <h2 class="page-heading__title"><%= mode === 'edit' ? 'Edit student details' : 'Add a new student' %></h2>
+            <p class="page-heading__text">Fields marked with <span class="required-mark">*</span> are required. Roll number and email must be unique.</p>
+          </div>
+        </div>
+
+        <div class="form-layout">
+          <form class="card form-card" action="<%= formAction %>" method="POST" novalidate>
+            <%- include('../partials/csrf') %>
+            <% if (mode === 'edit') { %>
+              <input type="hidden" name="_method" value="PUT">
+            <% } %>
+
+            <% if (Object.keys(errors).length) { %>
+              <div class="alert alert--error" role="alert">
+                <span class="alert__icon"><%- icon('alert', 19) %></span>
+                <p>Some details need attention. Please check the highlighted fields below.</p>
+              </div>
+            <% } %>
+
+            <fieldset class="form-section">
+              <legend class="form-section__legend">
+                <span class="form-section__number">1</span>
+                <span><strong>Personal details</strong><small>How to identify and contact the student</small></span>
+              </legend>
+
+              <div class="form-grid form-grid--2">
+                <div class="field <%= errors.name ? 'has-error' : '' %>">
+                  <label for="name">Full name <span class="required-mark">*</span></label>
+                  <input id="name" name="name" type="text" value="<%= student.name || '' %>" placeholder="e.g. Aarav Sharma" maxlength="100" autocomplete="off" required <%= errors.name ? 'aria-invalid="true" aria-describedby="name-error"' : '' %>>
+                  <% if (errors.name) { %><p class="field__error" id="name-error"><%- icon('alert', 13) %> <%= errors.name %></p><% } %>
+                </div>
+
+                <div class="field <%= errors.rollNo ? 'has-error' : '' %>">
+                  <label for="rollNo">Roll number <span class="required-mark">*</span></label>
+                  <input id="rollNo" name="rollNo" type="text" value="<%= student.rollNo || '' %>" placeholder="e.g. CSE23A012" maxlength="30" autocomplete="off" required <%= errors.rollNo ? 'aria-invalid="true" aria-describedby="rollNo-error"' : '' %>>
+                  <p class="field__hint">Stored in uppercase. Must be unique.</p>
+                  <% if (errors.rollNo) { %><p class="field__error" id="rollNo-error"><%- icon('alert', 13) %> <%= errors.rollNo %></p><% } %>
+                </div>
+
+                <div class="field <%= errors.email ? 'has-error' : '' %>">
+                  <label for="email">Email address <span class="required-mark">*</span></label>
+                  <input id="email" name="email" type="email" value="<%= student.email || '' %>" placeholder="student@campus.edu" maxlength="120" autocomplete="off" required <%= errors.email ? 'aria-invalid="true" aria-describedby="email-error"' : '' %>>
+                  <% if (errors.email) { %><p class="field__error" id="email-error"><%- icon('alert', 13) %> <%= errors.email %></p><% } %>
+                </div>
+
+                <div class="field <%= errors.phone ? 'has-error' : '' %>">
+                  <label for="phone">Phone number <span class="optional-tag">Optional</span></label>
+                  <input id="phone" name="phone" type="tel" value="<%= student.phone || '' %>" placeholder="+91 98765 43210" maxlength="20" autocomplete="off" <%= errors.phone ? 'aria-invalid="true" aria-describedby="phone-error"' : '' %>>
+                  <% if (errors.phone) { %><p class="field__error" id="phone-error"><%- icon('alert', 13) %> <%= errors.phone %></p><% } %>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend class="form-section__legend">
+                <span class="form-section__number">2</span>
+                <span><strong>Academic details</strong><small>Used to match students with classes</small></span>
+              </legend>
+
+              <div class="form-grid form-grid--3">
+                <div class="field <%= errors.department ? 'has-error' : '' %>">
+                  <label for="department">Department <span class="required-mark">*</span></label>
+                  <select id="department" name="department" required>
+                    <% departments.forEach(function (dept) { %>
+                      <option value="<%= dept %>" <%= student.department === dept ? 'selected' : '' %>><%= dept %></option>
+                    <% }); %>
+                  </select>
+                  <% if (errors.department) { %><p class="field__error"><%- icon('alert', 13) %> <%= errors.department %></p><% } %>
+                </div>
+
+                <div class="field <%= errors.year ? 'has-error' : '' %>">
+                  <label for="year">Current year <span class="required-mark">*</span></label>
+                  <select id="year" name="year" required>
+                    <% years.forEach(function (year) { %>
+                      <option value="<%= year %>" <%= Number(student.year) === year ? 'selected' : '' %>>Year <%= year %></option>
+                    <% }); %>
+                  </select>
+                  <% if (errors.year) { %><p class="field__error"><%- icon('alert', 13) %> <%= errors.year %></p><% } %>
+                </div>
+
+                <div class="field <%= errors.section ? 'has-error' : '' %>">
+                  <label for="section">Section <span class="required-mark">*</span></label>
+                  <select id="section" name="section" required>
+                    <% sections.forEach(function (section) { %>
+                      <option value="<%= section %>" <%= student.section === section ? 'selected' : '' %>><%= section %></option>
+                    <% }); %>
+                  </select>
+                  <% if (errors.section) { %><p class="field__error"><%- icon('alert', 13) %> <%= errors.section %></p><% } %>
+                </div>
+              </div>
+
+              <div class="field field--narrow">
+                <label for="status">Student status</label>
+                <select id="status" name="status">
+                  <option value="active" <%= student.status !== 'inactive' ? 'selected' : '' %>>Active — included in attendance</option>
+                  <option value="inactive" <%= student.status === 'inactive' ? 'selected' : '' %>>Inactive — kept on record, excluded from new attendance</option>
+                </select>
+                <p class="field__hint">Use “Inactive” for students who have left or transferred.</p>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <a class="btn btn--secondary" href="<%= mode === 'edit' ? '/students/' + student._id : '/students' %>">Cancel</a>
+              <button class="btn btn--primary" type="submit">
+                <%- icon(mode === 'edit' ? 'check' : 'plus', 17) %>
+                <%= mode === 'edit' ? 'Save changes' : 'Add student' %>
+              </button>
+            </div>
+          </form>
+
+          <aside class="form-aside" aria-label="Helpful tips">
+            <div class="card tip-card">
+              <span class="tip-card__icon"><%- icon('user', 22) %></span>
+              <h3>Good to know</h3>
+              <ul class="tip-list">
+                <li><span><%- icon('check', 13) %></span> Roll numbers are saved in uppercase so <code>cse23a012</code> and <code>CSE23A012</code> are treated as the same student.</li>
+                <li><span><%- icon('check', 13) %></span> A student appears in a class list only when department, year and section all match.</li>
+                <li><span><%- icon('check', 13) %></span> Inactive students keep their old attendance history and can be reactivated any time.</li>
+              </ul>
+            </div>
+
+            <div class="card tip-card tip-card--soft">
+              <span class="tip-card__icon tip-card__icon--mint"><%- icon('lock', 22) %></span>
+              <h3>Privacy first</h3>
+              <p>Student contact details are only visible to signed-in administrators.</p>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <%- include('../partials/app-end') %>

@@ -1,0 +1,154 @@
+<%- include('../partials/head', { title: 'Sign in' }) %>
+<body class="auth-body">
+  <main class="auth">
+    <section class="auth__showcase" aria-label="About Attendly">
+      <div class="auth__glow auth__glow--one" aria-hidden="true"></div>
+      <div class="auth__glow auth__glow--two" aria-hidden="true"></div>
+
+      <a class="brand" href="/login" aria-label="Attendly home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="19.5" cy="5" r="2.2" fill="currentColor" opacity=".45"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">Attendly</span>
+          <span class="brand__tag">Attendance suite</span>
+        </span>
+      </a>
+
+      <div class="auth__showcase-content">
+        <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Student attendance management</p>
+        <h1>Attendance,<br><span>without the paperwork.</span></h1>
+        <p class="auth__lead">Track students, schedule classes and spot low attendance early — all from one calm, focused dashboard.</p>
+
+        <ul class="auth__points">
+          <li><span><%- icon('check', 14) %></span> Mark an entire class in seconds</li>
+          <li><span><%- icon('check', 14) %></span> See daily and subject-wise trends</li>
+          <li><span><%- icon('check', 14) %></span> Export clean reports for records</li>
+        </ul>
+      </div>
+
+      <div class="auth__preview" aria-hidden="true">
+        <div class="preview-card preview-card--main">
+          <div class="preview-card__top">
+            <span class="preview-card__label"><span class="preview-card__dot"></span> Today's attendance</span>
+            <strong>92%</strong>
+          </div>
+          <div class="preview-bars">
+            <span style="height: 42%"></span>
+            <span style="height: 64%"></span>
+            <span style="height: 54%"></span>
+            <span style="height: 78%"></span>
+            <span style="height: 69%"></span>
+            <span class="is-today" style="height: 92%"></span>
+          </div>
+          <div class="preview-card__days">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+        </div>
+
+        <div class="preview-card preview-card--float">
+          <span class="avatar avatar--sm avatar--tone-2">AS</span>
+          <div>
+            <strong>Aarav Sharma</strong>
+            <small>Present · Data Structures</small>
+          </div>
+          <span class="preview-check"><%- icon('check', 13) %></span>
+        </div>
+      </div>
+
+      <p class="auth__foot">Made for modern classrooms <span aria-hidden="true">·</span> Node.js · Express · MongoDB</p>
+    </section>
+
+    <section class="auth__panel">
+      <div class="auth__form-wrap">
+        <a class="brand auth__mobile-brand" href="/login" aria-label="Attendly home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+              <path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="19.5" cy="5" r="2.2" fill="currentColor" opacity=".45"/>
+            </svg>
+          </span>
+          <span class="brand__text">
+            <span class="brand__name">Attendly</span>
+            <span class="brand__tag">Attendance suite</span>
+          </span>
+        </a>
+
+        <div class="auth__heading">
+          <p class="eyebrow">Admin portal</p>
+          <h2>Welcome back</h2>
+          <p>Sign in to manage students, classes and attendance.</p>
+        </div>
+
+        <%- include('../partials/flash') %>
+
+        <% if (loggedOut && !messages.success.length && !messages.error.length) { %>
+          <div class="alert alert--info" role="status">
+            <span class="alert__icon"><%- icon('info', 19) %></span>
+            <p>You have been signed out safely. See you soon!</p>
+          </div>
+        <% } %>
+
+        <form action="/login" method="POST" class="form-stack" data-login-form>
+          <%- include('../partials/csrf') %>
+
+          <div class="field">
+            <label for="email">Email address</label>
+            <div class="input-icon">
+              <span class="input-icon__lead"><%- icon('mail', 18) %></span>
+              <input id="email" name="email" type="email" value="<%= email %>" placeholder="admin@attendly.app" autocomplete="username" required autofocus>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field__row">
+              <label for="password">Password</label>
+              <span class="field__hint">At least 8 characters</span>
+            </div>
+            <div class="input-icon input-icon--action">
+              <span class="input-icon__lead"><%- icon('lock', 18) %></span>
+              <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required minlength="8">
+              <button class="input-icon__button" type="button" data-toggle-password aria-label="Show password" aria-controls="password">
+                <span data-eye-show><%- icon('eye', 18) %></span>
+                <span data-eye-hide hidden><%- icon('eyeOff', 18) %></span>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn--primary btn--lg btn--full" type="submit">
+            Sign in
+            <%- icon('arrowRight', 18) %>
+          </button>
+        </form>
+
+        <% if (demoCredentials) { %>
+          <div class="demo-card">
+            <div class="demo-card__head">
+              <span class="demo-card__title"><%- icon('sparkles', 15) %> Demo account</span>
+              <button class="demo-card__fill" type="button" data-fill-demo data-email="<%= demoCredentials.email %>" data-password="<%= demoCredentials.password %>">Fill automatically</button>
+            </div>
+            <dl class="demo-card__details">
+              <div>
+                <dt>Email</dt>
+                <dd><%= demoCredentials.email %></dd>
+              </div>
+              <div>
+                <dt>Password</dt>
+                <dd><%= demoCredentials.password %></dd>
+              </div>
+            </dl>
+            <p>Loaded from your local <code>.env</code> file. Turn off <code>SHOW_DEMO_CREDENTIALS</code> before deploying.</p>
+          </div>
+        <% } %>
+
+        <p class="auth__security"><%- icon('shield', 15) %> Protected by secure sessions, hashed passwords and rate-limited sign in.</p>
+      </div>
+    </section>
+  </main>
+
+  <%- include('../partials/scripts') %>
+</body>
+</html>

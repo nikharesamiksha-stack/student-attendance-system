@@ -1,0 +1,216 @@
+<%- include('../partials/head') %>
+<body class="app-body">
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <div class="app-main">
+      <%- include('../partials/topbar') %>
+
+      <main class="page" id="main">
+        <%- include('../partials/flash') %>
+
+        <div class="print-header" aria-hidden="true">
+          <div class="brand">
+            <span class="brand__mark">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                <path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="19.5" cy="5" r="2.2" fill="currentColor" opacity=".45"/>
+              </svg>
+            </span>
+            <span class="brand__text"><span class="brand__name">Attendly</span><span class="brand__tag">Attendance report</span></span>
+          </div>
+          <p>Generated on <%= formatDate(generatedOn, 'long') %></p>
+        </div>
+
+        <div class="page-heading no-print">
+          <div>
+            <p class="page-heading__eyebrow">Analytics</p>
+            <h2 class="page-heading__title">Attendance reports</h2>
+            <p class="page-heading__text">Filter by date range, class group or student. Export a CSV for records or print a clean copy.</p>
+          </div>
+          <div class="page-heading__actions">
+            <button class="btn btn--secondary btn--sm" type="button" data-print><%- icon('printer', 16) %> Print</button>
+            <a class="btn btn--primary btn--sm" href="/reports/export?<%= buildQueryString(filters) %>"><%- icon('download', 16) %> Export CSV</a>
+          </div>
+        </div>
+
+        <section class="card filter-card no-print" aria-label="Report filters">
+          <form class="report-filters" method="GET" action="/reports">
+            <div class="filter-field">
+              <label for="from">From date</label>
+              <input id="from" name="from" type="date" value="<%= filters.from %>">
+            </div>
+            <div class="filter-field">
+              <label for="to">To date</label>
+              <input id="to" name="to" type="date" value="<%= filters.to %>">
+            </div>
+            <div class="filter-field filter-field--wide">
+              <label for="department">Department</label>
+              <select id="department" name="department">
+                <option value="">All departments</option>
+                <% departments.forEach(function (dept) { %>
+                  <option value="<%= dept %>" <%= filters.department === dept ? 'selected' : '' %>><%= dept %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="year">Year</label>
+              <select id="year" name="year">
+                <option value="">All years</option>
+                <% years.forEach(function (year) { %>
+                  <option value="<%= year %>" <%= filters.year === year ? 'selected' : '' %>>Year <%= year %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="section">Section</label>
+              <select id="section" name="section">
+                <option value="">All sections</option>
+                <% sections.forEach(function (section) { %>
+                  <option value="<%= section %>" <%= filters.section === section ? 'selected' : '' %>>Section <%= section %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="filter-field filter-field--search">
+              <label for="report-search">Student</label>
+              <div class="filter-bar__search">
+                <span class="filter-bar__search-icon"><%- icon('search', 16) %></span>
+                <input id="report-search" type="search" name="search" value="<%= filters.search %>" placeholder="Name or roll no.">
+              </div>
+            </div>
+            <div class="report-filters__actions">
+              <button class="btn btn--primary btn--sm" type="submit"><%- icon('filter', 15) %> Apply filters</button>
+              <% if (filters.from || filters.to || filters.department || filters.year || filters.section || filters.search) { %>
+                <a class="btn btn--ghost btn--sm" href="/reports">Reset</a>
+              <% } %>
+            </div>
+          </form>
+        </section>
+
+        <%
+          const overallPerf = performance(summary.percentage);
+          const atRiskShare = summary.students ? Math.round((summary.atRisk / summary.students) * 100) : 0;
+        %>
+        <section class="stats-grid" aria-label="Report summary">
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--indigo"><%- icon('reports', 20) %></span>
+              <span class="badge badge--<%= summary.total ? overallPerf.className : 'neutral' %>"><%= summary.total ? overallPerf.label : 'No data' %></span>
+            </div>
+            <p class="stat-card__value"><%= summary.total ? summary.percentage + '%' : '—' %></p>
+            <p class="stat-card__label">Average attendance</p>
+            <p class="stat-card__foot"><%= summary.attended %> attended out of <%= summary.total %> records</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--sky"><%- icon('students', 20) %></span>
+              <span class="stat-card__tag">Students</span>
+            </div>
+            <p class="stat-card__value"><%= summary.students %></p>
+            <p class="stat-card__label">Students in this report</p>
+            <p class="stat-card__foot">With at least one marked class</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--rose"><%- icon('alert', 20) %></span>
+              <span class="stat-card__tag">At risk</span>
+            </div>
+            <p class="stat-card__value"><%= summary.atRisk %></p>
+            <p class="stat-card__label">Below 75% attendance</p>
+            <p class="stat-card__foot"><%= atRiskShare %>% of students in this report</p>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__icon stat-card__icon--mint"><%- icon('clipboard', 20) %></span>
+              <span class="stat-card__tag">Records</span>
+            </div>
+            <p class="stat-card__value"><%= summary.total %></p>
+            <p class="stat-card__label">Attendance records</p>
+            <p class="stat-card__foot"><%= summary.present %> present · <%= summary.late %> late · <%= summary.absent %> absent</p>
+          </article>
+        </section>
+
+        <section class="card card--table report-card">
+          <div class="card__head card__head--padded">
+            <div>
+              <p class="eyebrow">Report preview</p>
+              <h3 class="card__title">Student attendance summary</h3>
+              <p class="card__sub">
+                <%= summary.students %> <%= pluralize(summary.students, 'student') %> ·
+                <%= filters.from ? formatDate(filters.from, 'medium') : 'Beginning' %> to <%= filters.to ? formatDate(filters.to, 'medium') : 'today' %>
+                <% if (filters.department) { %> · <%= filters.department %><% } %>
+                <% if (filters.year) { %> · Year <%= filters.year %><% } %>
+                <% if (filters.section) { %> · Sec <%= filters.section %><% } %>
+              </p>
+            </div>
+            <span class="badge badge--neutral"><%= rows.length %> <%= pluralize(rows.length, 'row') %></span>
+          </div>
+
+          <% if (rows.length) { %>
+            <div class="table-wrap">
+              <table class="table table--report">
+                <thead>
+                  <tr>
+                    <th scope="col">Student</th>
+                    <th scope="col">Roll no</th>
+                    <th scope="col">Class group</th>
+                    <th scope="col" class="num">Marked</th>
+                    <th scope="col" class="num">Present</th>
+                    <th scope="col" class="num">Late</th>
+                    <th scope="col" class="num">Absent</th>
+                    <th scope="col">Attendance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% rows.forEach(function (row) { %>
+                    <% const rowPerf = performance(row.percentage); %>
+                    <tr>
+                      <td data-label="Student">
+                        <div class="person-cell">
+                          <span class="avatar avatar--sm avatar--tone-<%= avatarTone(row.name) %>" aria-hidden="true"><%= initials(row.name) %></span>
+                          <span class="person-cell__info">
+                            <a class="cell-link" href="/students/<%= row._id %>"><%= row.name %></a>
+                            <span class="cell-sub"><%= row.department %> · Year <%= row.year %> · Sec <%= row.section %></span>
+                          </span>
+                        </div>
+                      </td>
+                      <td data-label="Roll no"><span class="code-chip"><%= row.rollNo %></span></td>
+                      <td data-label="Class group"><span class="cell-sub cell-sub--strong"><%= row.department %> · Year <%= row.year %> · Sec <%= row.section %></span></td>
+                      <td data-label="Marked" class="num"><%= row.total %></td>
+                      <td data-label="Present" class="num num--mint"><%= row.present %></td>
+                      <td data-label="Late" class="num num--amber"><%= row.late %></td>
+                      <td data-label="Absent" class="num num--rose"><%= row.absent %></td>
+                      <td data-label="Attendance">
+                        <div class="cell-progress">
+                          <span class="cell-progress__value"><%= row.percentage %>% <span class="badge badge--<%= rowPerf.className %>"><%= rowPerf.label %></span></span>
+                          <span class="progress progress--<%= rowPerf.className %>"><span style="width: <%= row.percentage %>%;"></span></span>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="report-footnote">
+              <p><%- icon('info', 15) %> Attendance % = (Present + Late) ÷ Classes marked × 100. Students below 75% are flagged for follow-up.</p>
+              <p class="report-footnote__brand">Generated by Attendly on <%= formatDate(generatedOn, 'long') %></p>
+            </div>
+          <% } else { %>
+            <div class="empty-state">
+              <span class="empty-state__icon empty-state__icon--indigo"><%- icon('reports', 30) %></span>
+              <h3>No attendance records match these filters</h3>
+              <p>Try widening the date range, choosing another group, or clearing the student search.</p>
+              <div class="empty-state__actions">
+                <a class="btn btn--secondary btn--sm" href="/reports">Reset filters</a>
+                <a class="btn btn--primary btn--sm" href="/classes"><%- icon('checkCircle', 15) %> Mark attendance</a>
+              </div>
+            </div>
+          <% } %>
+        </section>
+      </main>
+
+      <%- include('../partials/app-end') %>

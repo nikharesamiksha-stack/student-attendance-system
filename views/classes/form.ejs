@@ -1,0 +1,163 @@
+<%- include('../partials/head') %>
+<body class="app-body">
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <div class="app-main">
+      <%- include('../partials/topbar') %>
+
+      <main class="page" id="main">
+        <%- include('../partials/flash') %>
+
+        <a class="back-link" href="/classes">
+          <%- icon('arrowLeft', 16) %> Back to classes
+        </a>
+
+        <div class="page-heading">
+          <div>
+            <p class="page-heading__eyebrow"><%= mode === 'edit' ? 'Class session' : 'New session' %></p>
+            <h2 class="page-heading__title"><%= mode === 'edit' ? 'Edit class details' : 'Schedule a class' %></h2>
+            <p class="page-heading__text">Choose the group and time. When you save, you can go straight to marking attendance.</p>
+          </div>
+        </div>
+
+        <div class="form-layout">
+          <form class="card form-card" action="<%= formAction %>" method="POST" novalidate>
+            <%- include('../partials/csrf') %>
+            <% if (mode === 'edit') { %>
+              <input type="hidden" name="_method" value="PUT">
+            <% } %>
+
+            <% if (Object.keys(errors).length) { %>
+              <div class="alert alert--error" role="alert">
+                <span class="alert__icon"><%- icon('alert', 19) %></span>
+                <p>Some details need attention. Please check the highlighted fields below.</p>
+              </div>
+            <% } %>
+
+            <fieldset class="form-section">
+              <legend class="form-section__legend">
+                <span class="form-section__number">1</span>
+                <span><strong>Class details</strong><small>What are you teaching and to whom?</small></span>
+              </legend>
+
+              <div class="form-grid form-grid--2">
+                <div class="field <%= errors.subject ? 'has-error' : '' %>">
+                  <label for="subject">Subject <span class="required-mark">*</span></label>
+                  <input id="subject" name="subject" type="text" value="<%= classData.subject || '' %>" placeholder="e.g. Database Management Systems" maxlength="100" autocomplete="off" required <%= errors.subject ? 'aria-invalid="true" aria-describedby="subject-error"' : '' %>>
+                  <% if (errors.subject) { %><p class="field__error" id="subject-error"><%- icon('alert', 13) %> <%= errors.subject %></p><% } %>
+                </div>
+
+                <div class="field <%= errors.topic ? 'has-error' : '' %>">
+                  <label for="topic">Topic <span class="optional-tag">Optional</span></label>
+                  <input id="topic" name="topic" type="text" value="<%= classData.topic || '' %>" placeholder="e.g. Normalisation and keys" maxlength="200" autocomplete="off">
+                  <% if (errors.topic) { %><p class="field__error"><%- icon('alert', 13) %> <%= errors.topic %></p><% } %>
+                </div>
+              </div>
+
+              <div class="form-grid form-grid--3">
+                <div class="field <%= errors.department ? 'has-error' : '' %>">
+                  <label for="department">Department <span class="required-mark">*</span></label>
+                  <select id="department" name="department" required>
+                    <% departments.forEach(function (dept) { %>
+                      <option value="<%= dept %>" <%= classData.department === dept ? 'selected' : '' %>><%= dept %></option>
+                    <% }); %>
+                  </select>
+                  <% if (errors.department) { %><p class="field__error"><%- icon('alert', 13) %> <%= errors.department %></p><% } %>
+                </div>
+
+                <div class="field <%= errors.year ? 'has-error' : '' %>">
+                  <label for="year">Year <span class="required-mark">*</span></label>
+                  <select id="year" name="year" required>
+                    <% years.forEach(function (year) { %>
+                      <option value="<%= year %>" <%= Number(classData.year) === year ? 'selected' : '' %>>Year <%= year %></option>
+                    <% }); %>
+                  </select>
+                  <% if (errors.year) { %><p class="field__error"><%- icon('alert', 13) %> <%= errors.year %></p><% } %>
+                </div>
+
+                <div class="field <%= errors.section ? 'has-error' : '' %>">
+                  <label for="section">Section <span class="required-mark">*</span></label>
+                  <select id="section" name="section" required>
+                    <% sections.forEach(function (section) { %>
+                      <option value="<%= section %>" <%= classData.section === section ? 'selected' : '' %>><%= section %></option>
+                    <% }); %>
+                  </select>
+                  <% if (errors.section) { %><p class="field__error"><%- icon('alert', 13) %> <%= errors.section %></p><% } %>
+                </div>
+              </div>
+              <p class="form-note"><%- icon('info', 15) %> Every active student with this department, year and section will appear on the attendance sheet.</p>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend class="form-section__legend">
+                <span class="form-section__number">2</span>
+                <span><strong>Date &amp; time</strong><small>When does the class take place?</small></span>
+              </legend>
+
+              <div class="form-grid form-grid--3">
+                <div class="field <%= errors.date ? 'has-error' : '' %>">
+                  <label for="date">Date <span class="required-mark">*</span></label>
+                  <input id="date" name="date" type="date" value="<%= classData.date || '' %>" required <%= errors.date ? 'aria-invalid="true" aria-describedby="date-error"' : '' %>>
+                  <% if (errors.date) { %><p class="field__error" id="date-error"><%- icon('alert', 13) %> <%= errors.date %></p><% } %>
+                </div>
+
+                <div class="field <%= errors.startTime ? 'has-error' : '' %>">
+                  <label for="startTime">Start time <span class="required-mark">*</span></label>
+                  <input id="startTime" name="startTime" type="time" value="<%= classData.startTime || '' %>" required <%= errors.startTime ? 'aria-invalid="true" aria-describedby="startTime-error"' : '' %>>
+                  <% if (errors.startTime) { %><p class="field__error" id="startTime-error"><%- icon('alert', 13) %> <%= errors.startTime %></p><% } %>
+                </div>
+
+                <div class="field <%= errors.endTime ? 'has-error' : '' %>">
+                  <label for="endTime">End time <span class="required-mark">*</span></label>
+                  <input id="endTime" name="endTime" type="time" value="<%= classData.endTime || '' %>" required <%= errors.endTime ? 'aria-invalid="true" aria-describedby="endTime-error"' : '' %>>
+                  <% if (errors.endTime) { %><p class="field__error" id="endTime-error"><%- icon('alert', 13) %> <%= errors.endTime %></p><% } %>
+                </div>
+              </div>
+
+              <div class="field field--narrow">
+                <label for="status">Class status</label>
+                <select id="status" name="status">
+                  <option value="scheduled" <%= classData.status === 'scheduled' || !classData.status ? 'selected' : '' %>>Scheduled — attendance not taken yet</option>
+                  <option value="completed" <%= classData.status === 'completed' ? 'selected' : '' %>>Completed — attendance taken</option>
+                  <option value="cancelled" <%= classData.status === 'cancelled' ? 'selected' : '' %>>Cancelled — not counted in reports</option>
+                </select>
+                <p class="field__hint">Saving attendance automatically marks a class as completed.</p>
+              </div>
+            </fieldset>
+
+            <div class="form-actions form-actions--spread">
+              <a class="btn btn--ghost" href="/classes">Cancel</a>
+              <div class="form-actions__group">
+                <button class="btn btn--secondary" type="submit" name="action" value="save">
+                  <%- icon('check', 17) %> <%= mode === 'edit' ? 'Save changes' : 'Save class' %>
+                </button>
+                <button class="btn btn--primary" type="submit" name="action" value="mark">
+                  <%- icon('checkCircle', 17) %> Save &amp; mark attendance
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <aside class="form-aside" aria-label="Helpful tips">
+            <div class="card tip-card">
+              <span class="tip-card__icon tip-card__icon--sky"><%- icon('classes', 22) %></span>
+              <h3>How attendance works</h3>
+              <ul class="tip-list">
+                <li><span><%- icon('check', 13) %></span> A class is created for one department, year and section.</li>
+                <li><span><%- icon('check', 13) %></span> Only <strong>active</strong> students in that group are listed when marking.</li>
+                <li><span><%- icon('check', 13) %></span> Everyone starts as <strong>Present</strong> for speed — change anyone who was late or absent before saving.</li>
+                <li><span><%- icon('check', 13) %></span> You can update attendance for the same class later; records are replaced, not duplicated.</li>
+              </ul>
+            </div>
+
+            <div class="card tip-card tip-card--soft">
+              <span class="tip-card__icon tip-card__icon--mint"><%- icon('shield', 22) %></span>
+              <h3>No duplicate sessions</h3>
+              <p>The same subject cannot be scheduled twice for the same group and start time.</p>
+            </div>
+          </aside>
+        </div>
+      </main>
+
+      <%- include('../partials/app-end') %>

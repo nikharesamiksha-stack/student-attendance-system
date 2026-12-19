@@ -1,0 +1,207 @@
+/* ==========================================================================
+   Attendly · print.css
+   Clean, ink-friendly output for attendance reports and other pages.
+   ========================================================================== */
+
+@media print {
+  @page {
+    margin: 14mm 12mm;
+    size: A4 landscape;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body {
+    font-size: 11px;
+    color: #111;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sidebar,
+  .sidebar-backdrop,
+  .topbar,
+  .app-footer,
+  .flash-stack,
+  .no-print,
+  .back-link,
+  .attendance-toolbar,
+  .attendance-submit,
+  .pagination,
+  .row-actions {
+    display: none !important;
+  }
+
+  .app-main {
+    margin-left: 0 !important;
+    min-height: 0;
+  }
+
+  .page {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+
+  .page > * + * {
+    margin-top: 14px;
+  }
+
+  .print-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #1b2437;
+  }
+
+  .print-header p {
+    margin: 0;
+    font-size: 0.72rem;
+    color: #555;
+  }
+
+  .print-header .brand__tag {
+    display: block;
+  }
+
+  /* Report summary cards */
+  .stats-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stat-card {
+    padding: 12px 14px;
+    border: 1px solid #d7dbe4;
+    border-radius: 10px;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .stat-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .stat-card__top {
+    margin-bottom: 8px;
+  }
+
+  .stat-card__icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .stat-card__value {
+    font-size: 1.5rem;
+  }
+
+  .stat-card__foot {
+    font-size: 0.66rem;
+  }
+
+  .report-card {
+    border: 1px solid #d7dbe4;
+    border-radius: 10px;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .report-card .card__head {
+    padding: 14px 16px;
+  }
+
+  .table-wrap {
+    overflow: visible;
+  }
+
+  .table {
+    min-width: 0 !important;
+    width: 100%;
+    font-size: 10px;
+  }
+
+  .table thead th {
+    padding: 8px 10px;
+    background: #f0f2f6 !important;
+    color: #333;
+    font-size: 0.6rem;
+  }
+
+  .table tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid #e2e5ec;
+  }
+
+  .table tbody tr {
+    break-inside: avoid;
+  }
+
+  .table tbody tr:hover {
+    background: transparent;
+  }
+
+  .table--report {
+    min-width: 0 !important;
+  }
+
+  .table--report .cell-progress {
+    min-width: 96px;
+  }
+
+  .table--report .code-chip {
+    background: #f5f6f9;
+    border-color: #dfe3ea;
+  }
+
+  .person-cell {
+    min-width: 130px;
+  }
+
+  .report-footnote {
+    padding: 10px 14px;
+    background: #f7f8fb;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .report-footnote__brand {
+    display: none;
+  }
+
+  .card,
+  .empty-state {
+    box-shadow: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Other pages simply drop the chrome and print their content. */
+  .attendance-list {
+    gap: 6px;
+  }
+
+  .attendance-row,
+  .subject-row,
+  .callout,
+  .notice {
+    break-inside: avoid;
+  }
+}
+
+@media print and (max-width: 700px) {
+  @page {
+    size: A4 portrait;
+  }
+}

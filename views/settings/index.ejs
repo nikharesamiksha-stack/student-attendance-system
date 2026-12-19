@@ -1,0 +1,159 @@
+<%- include('../partials/head') %>
+<body class="app-body">
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <div class="app-main">
+      <%- include('../partials/topbar') %>
+
+      <main class="page" id="main">
+        <%- include('../partials/flash') %>
+
+        <div class="page-heading">
+          <div>
+            <p class="page-heading__eyebrow">Account</p>
+            <h2 class="page-heading__title">Settings &amp; security</h2>
+            <p class="page-heading__text">Update how your name appears, change your sign-in email and keep your password fresh.</p>
+          </div>
+        </div>
+
+        <div class="settings-layout">
+          <div class="settings-main">
+            <section class="card form-card">
+              <div class="card__head card__head--padded">
+                <div>
+                  <p class="eyebrow">Profile</p>
+                  <h3 class="card__title">Your admin details</h3>
+                  <p class="card__sub">This name is shown in the top bar and welcome message.</p>
+                </div>
+              </div>
+
+              <form action="/settings/profile" method="POST" novalidate>
+                <%- include('../partials/csrf') %>
+                <div class="form-grid form-grid--2">
+                  <div class="field">
+                    <label for="admin-name">Display name <span class="required-mark">*</span></label>
+                    <input id="admin-name" name="name" type="text" value="<%= admin.name %>" maxlength="80" autocomplete="name" required>
+                  </div>
+                  <div class="field">
+                    <label for="admin-email">Email address <span class="required-mark">*</span></label>
+                    <input id="admin-email" name="email" type="email" value="<%= admin.email %>" maxlength="120" autocomplete="email" required>
+                  </div>
+                </div>
+
+                <div class="field field--narrow">
+                  <label for="admin-role">Role</label>
+                  <input id="admin-role" type="text" value="Administrator" disabled>
+                  <p class="field__hint">There is one admin role in this version of Attendly.</p>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn--primary" type="submit"><%- icon('check', 17) %> Save profile</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="card form-card">
+              <div class="card__head card__head--padded">
+                <div>
+                  <p class="eyebrow">Password</p>
+                  <h3 class="card__title">Change your password</h3>
+                  <p class="card__sub">You will stay signed in on this device after changing it.</p>
+                </div>
+              </div>
+
+              <form action="/settings/password" method="POST" novalidate>
+                <%- include('../partials/csrf') %>
+
+                <div class="field">
+                  <label for="currentPassword">Current password <span class="required-mark">*</span></label>
+                  <div class="input-icon input-icon--action">
+                    <span class="input-icon__lead"><%- icon('lock', 18) %></span>
+                    <input id="currentPassword" name="currentPassword" type="password" placeholder="Enter your current password" autocomplete="current-password" required>
+                    <button class="input-icon__button" type="button" data-toggle-password aria-label="Show current password" aria-controls="currentPassword">
+                      <span data-eye-show><%- icon('eye', 18) %></span>
+                      <span data-eye-hide hidden><%- icon('eyeOff', 18) %></span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-grid form-grid--2">
+                  <div class="field">
+                    <label for="newPassword">New password <span class="required-mark">*</span></label>
+                    <div class="input-icon input-icon--action">
+                      <span class="input-icon__lead"><%- icon('key', 18) %></span>
+                      <input id="newPassword" name="newPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+                      <button class="input-icon__button" type="button" data-toggle-password aria-label="Show new password" aria-controls="newPassword">
+                        <span data-eye-show><%- icon('eye', 18) %></span>
+                        <span data-eye-hide hidden><%- icon('eyeOff', 18) %></span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="confirmPassword">Confirm new password <span class="required-mark">*</span></label>
+                    <div class="input-icon">
+                      <span class="input-icon__lead"><%- icon('shield', 18) %></span>
+                      <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Type it again" autocomplete="new-password" minlength="8" required>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="password-rules">
+                  <p><strong>Password checklist</strong></p>
+                  <ul>
+                    <li><%- icon('check', 13) %> At least 8 characters</li>
+                    <li><%- icon('check', 13) %> Contains at least one letter and one number</li>
+                    <li><%- icon('check', 13) %> Different from your current password</li>
+                  </ul>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn--primary" type="submit"><%- icon('lock', 17) %> Update password</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <aside class="settings-aside" aria-label="Account overview">
+            <section class="card account-card">
+              <div class="account-card__top">
+                <span class="avatar avatar--lg avatar--tone-<%= avatarTone(admin.name) %>" aria-hidden="true"><%= initials(admin.name) %></span>
+                <div>
+                  <h3><%= admin.name %></h3>
+                  <p><%= admin.email %></p>
+                </div>
+              </div>
+              <span class="badge badge--lavender"><%- icon('shield', 13) %> Administrator</span>
+
+              <dl class="account-meta">
+                <div>
+                  <dt>Last sign-in</dt>
+                  <dd><%= formatDateTime(admin.lastLoginAt) %></dd>
+                </div>
+                <div>
+                  <dt>Account created</dt>
+                  <dd><%= formatDateTime(admin.createdAt) %></dd>
+                </div>
+              </dl>
+
+              <form action="/logout" method="POST">
+                <%- include('../partials/csrf') %>
+                <button class="btn btn--secondary btn--full" type="submit"><%- icon('logout', 16) %> Sign out</button>
+              </form>
+            </section>
+
+            <section class="card tip-card">
+              <span class="tip-card__icon tip-card__icon--mint"><%- icon('shield', 22) %></span>
+              <h3>Security at a glance</h3>
+              <ul class="tip-list">
+                <li><span><%- icon('check', 13) %></span> Passwords are hashed with bcrypt and never stored as plain text.</li>
+                <li><span><%- icon('check', 13) %></span> Every dashboard route requires a signed-in admin session.</li>
+                <li><span><%- icon('check', 13) %></span> Forms carry a CSRF token, and sign-in attempts are rate-limited.</li>
+              </ul>
+            </section>
+          </aside>
+        </div>
+      </main>
+
+      <%- include('../partials/app-end') %>

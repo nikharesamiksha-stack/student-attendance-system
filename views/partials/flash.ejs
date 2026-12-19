@@ -1,0 +1,27 @@
+<% if (messages.success.length || messages.error.length || messages.info.length) { %>
+  <div class="flash-stack" aria-live="polite">
+    <% messages.success.forEach(function (message) { %>
+      <div class="alert alert--success" role="status" data-alert>
+        <span class="alert__icon"><%- icon('checkCircle', 19) %></span>
+        <p><%= message %></p>
+        <button class="alert__close" type="button" data-dismiss-alert aria-label="Dismiss message"><%- icon('close', 16) %></button>
+      </div>
+    <% }); %>
+
+    <% messages.error.forEach(function (message) { %>
+      <div class="alert alert--error" role="alert" data-alert>
+        <span class="alert__icon"><%- icon('alert', 19) %></span>
+        <p><%= message %></p>
+        <button class="alert__close" type="button" data-dismiss-alert aria-label="Dismiss message"><%- icon('close', 16) %></button>
+      </div>
+    <% }); %>
+
+    <% messages.info.forEach(function (message) { %>
+      <div class="alert alert--info" role="status" data-alert>
+        <span class="alert__icon"><%- icon('info', 19) %></span>
+        <p><%= message %></p>
+        <button class="alert__close" type="button" data-dismiss-alert aria-label="Dismiss message"><%- icon('close', 16) %></button>
+      </div>
+    <% }); %>
+  </div>
+<% } %>

@@ -1,0 +1,44 @@
+<% if (pagination.totalPages > 1) { %>
+  <nav class="pagination" aria-label="Pagination">
+    <% if (pagination.page > 1) { %>
+      <a class="pagination__btn" href="<%= basePath %>?<%= buildQueryString(Object.assign({}, query, { page: pagination.page - 1 })) %>" aria-label="Previous page">
+        <%- icon('chevronLeft', 17) %>
+      </a>
+    <% } else { %>
+      <span class="pagination__btn is-disabled" aria-hidden="true"><%- icon('chevronLeft', 17) %></span>
+    <% } %>
+
+    <%
+      let pages = [];
+      if (pagination.totalPages <= 7) {
+        for (let p = 1; p <= pagination.totalPages; p += 1) pages.push(p);
+      } else {
+        pages.push(1);
+        if (pagination.page > 4) pages.push('start-ellipsis');
+        const start = Math.max(2, pagination.page - 1);
+        const end = Math.min(pagination.totalPages - 1, pagination.page + 1);
+        for (let p = start; p <= end; p += 1) pages.push(p);
+        if (pagination.page < pagination.totalPages - 3) pages.push('end-ellipsis');
+        pages.push(pagination.totalPages);
+      }
+    %>
+
+    <% pages.forEach(function (item) { %>
+      <% if (typeof item === 'string') { %>
+        <span class="pagination__ellipsis" aria-hidden="true">…</span>
+      <% } else if (item === pagination.page) { %>
+        <span class="pagination__btn is-current" aria-current="page"><%= item %></span>
+      <% } else { %>
+        <a class="pagination__btn" href="<%= basePath %>?<%= buildQueryString(Object.assign({}, query, { page: item })) %>"><%= item %></a>
+      <% } %>
+    <% }); %>
+
+    <% if (pagination.page < pagination.totalPages) { %>
+      <a class="pagination__btn" href="<%= basePath %>?<%= buildQueryString(Object.assign({}, query, { page: pagination.page + 1 })) %>" aria-label="Next page">
+        <%- icon('chevronRight', 17) %>
+      </a>
+    <% } else { %>
+      <span class="pagination__btn is-disabled" aria-hidden="true"><%- icon('chevronRight', 17) %></span>
+    <% } %>
+  </nav>
+<% } %>

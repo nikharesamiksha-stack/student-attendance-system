@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment variables (never commit this file)
+.env
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Build and test output
+coverage/
+.nyc_output/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# MongoDB memory server cache
+.mongodb-binaries/

@@ -1,0 +1,66 @@
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+  <div class="sidebar__head">
+    <a class="brand" href="/dashboard" aria-label="Attendly dashboard">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+          <path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="19.5" cy="5" r="2.2" fill="currentColor" opacity=".45"/>
+        </svg>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">Attendly</span>
+        <span class="brand__tag">Attendance suite</span>
+      </span>
+    </a>
+    <button class="icon-button sidebar__close" type="button" data-sidebar-close aria-label="Close navigation">
+      <%- icon('close', 20) %>
+    </button>
+  </div>
+
+  <nav class="sidebar__nav">
+    <p class="sidebar__label">Overview</p>
+    <a class="side-link <%= activeNav === 'dashboard' ? 'is-active' : '' %>" href="/dashboard" <%= activeNav === 'dashboard' ? 'aria-current="page"' : '' %>>
+      <span class="side-link__icon"><%- icon('dashboard', 19) %></span>
+      <span>Dashboard</span>
+    </a>
+
+    <p class="sidebar__label">Academics</p>
+    <a class="side-link <%= activeNav === 'students' ? 'is-active' : '' %>" href="/students" <%= activeNav === 'students' ? 'aria-current="page"' : '' %>>
+      <span class="side-link__icon"><%- icon('students', 19) %></span>
+      <span>Students</span>
+    </a>
+    <a class="side-link <%= activeNav === 'classes' ? 'is-active' : '' %>" href="/classes" <%= activeNav === 'classes' ? 'aria-current="page"' : '' %>>
+      <span class="side-link__icon"><%- icon('classes', 19) %></span>
+      <span>Classes</span>
+    </a>
+    <a class="side-link <%= activeNav === 'reports' ? 'is-active' : '' %>" href="/reports" <%= activeNav === 'reports' ? 'aria-current="page"' : '' %>>
+      <span class="side-link__icon"><%- icon('reports', 19) %></span>
+      <span>Reports</span>
+    </a>
+
+    <p class="sidebar__label">Account</p>
+    <a class="side-link <%= activeNav === 'settings' ? 'is-active' : '' %>" href="/settings" <%= activeNav === 'settings' ? 'aria-current="page"' : '' %>>
+      <span class="side-link__icon"><%- icon('settings', 19) %></span>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar__footer">
+    <div class="sidebar__note">
+      <span class="sidebar__note-icon"><%- icon('sparkles', 16) %></span>
+      <div>
+        <strong>Quick tip</strong>
+        <p>Mark attendance right after each class so reports stay accurate.</p>
+      </div>
+    </div>
+
+    <form action="/logout" method="POST">
+      <%- include('csrf') %>
+      <button class="side-link side-link--button" type="submit">
+        <span class="side-link__icon"><%- icon('logout', 19) %></span>
+        <span>Sign out</span>
+      </button>
+    </form>
+  </div>
+</aside>
+<div class="sidebar-backdrop" data-sidebar-close aria-hidden="true"></div>

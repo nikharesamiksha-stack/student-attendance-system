@@ -1,0 +1,158 @@
+<%- include('../partials/head') %>
+<body class="app-body">
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <div class="app-main">
+      <%- include('../partials/topbar') %>
+
+      <main class="page" id="main">
+        <%- include('../partials/flash') %>
+
+        <div class="page-heading">
+          <div>
+            <p class="page-heading__eyebrow">Class register</p>
+            <h2 class="page-heading__title">Plan classes. Mark attendance.</h2>
+            <p class="page-heading__text">Create a class session for a group, then mark everyone present, late or absent in one go.</p>
+          </div>
+          <div class="page-heading__actions">
+            <a class="btn btn--primary btn--sm" href="/classes/new"><%- icon('plus', 16) %> Schedule class</a>
+          </div>
+        </div>
+
+        <div class="mini-stats" aria-label="Class totals">
+          <span class="mini-stat"><i class="mini-stat__dot mini-stat__dot--indigo"></i><strong><%= counts.all %></strong> total</span>
+          <span class="mini-stat"><i class="mini-stat__dot mini-stat__dot--sky"></i><strong><%= counts.scheduled %></strong> scheduled</span>
+          <span class="mini-stat"><i class="mini-stat__dot mini-stat__dot--mint"></i><strong><%= counts.completed %></strong> completed</span>
+          <span class="mini-stat"><i class="mini-stat__dot mini-stat__dot--rose"></i><strong><%= counts.cancelled %></strong> cancelled</span>
+        </div>
+
+        <section class="card filter-card" aria-label="Filter classes">
+          <form class="filter-bar" method="GET" action="/classes">
+            <div class="filter-bar__search">
+              <span class="filter-bar__search-icon"><%- icon('search', 17) %></span>
+              <input type="search" name="search" value="<%= filters.search %>" placeholder="Search subject or topic" aria-label="Search classes">
+            </div>
+            <select name="department" aria-label="Filter by department">
+              <option value="">All departments</option>
+              <% departments.forEach(function (dept) { %>
+                <option value="<%= dept %>" <%= filters.department === dept ? 'selected' : '' %>><%= dept %></option>
+              <% }); %>
+            </select>
+            <select name="status" aria-label="Filter by status">
+              <option value="">Any status</option>
+              <option value="scheduled" <%= filters.status === 'scheduled' ? 'selected' : '' %>>Scheduled</option>
+              <option value="completed" <%= filters.status === 'completed' ? 'selected' : '' %>>Completed</option>
+              <option value="cancelled" <%= filters.status === 'cancelled' ? 'selected' : '' %>>Cancelled</option>
+            </select>
+            <div class="filter-bar__actions">
+              <button class="btn btn--primary btn--sm" type="submit"><%- icon('filter', 15) %> Apply</button>
+              <% if (filters.search || filters.department || filters.status) { %>
+                <a class="btn btn--ghost btn--sm" href="/classes">Clear</a>
+              <% } %>
+            </div>
+          </form>
+        </section>
+
+        <section class="card card--table">
+          <% if (rows.length) { %>
+            <div class="table-wrap">
+              <table class="table table--classes">
+                <thead>
+                  <tr>
+                    <th scope="col">Class</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Time</th>
+                    <th scope="col">Group</th>
+                    <th scope="col">Attendance</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% rows.forEach(function (classItem) { %>
+                    <%
+                      const classPerf = performance(classItem.attendance.percentage);
+                      const badgeClass = classItem.status === 'completed' ? 'badge--mint' : classItem.status === 'cancelled' ? 'badge--rose' : 'badge--sky';
+                    %>
+                    <tr>
+                      <td data-label="Class">
+                        <a class="cell-link" href="/classes/<%= classItem._id %>/attendance"><%= classItem.subject %></a>
+                        <% if (classItem.topic) { %><span class="cell-sub"><%= classItem.topic %></span><% } %>
+                      </td>
+                      <td data-label="Date">
+                        <span class="cell-strong"><%= formatDate(classItem.date, 'medium') %></span>
+                        <span class="cell-sub"><%= new Date(classItem.date + 'T00:00:00Z').toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' }) %></span>
+                      </td>
+                      <td data-label="Time">
+                        <span class="cell-strong"><%= formatTime(classItem.startTime) %></span>
+                        <span class="cell-sub">to <%= formatTime(classItem.endTime) %></span>
+                      </td>
+                      <td data-label="Group">
+                        <span class="cell-strong"><%= classItem.department %></span>
+                        <span class="cell-sub">Year <%= classItem.year %> · Sec <%= classItem.section %></span>
+                      </td>
+                      <td data-label="Attendance">
+                        <% if (classItem.attendance.total > 0) { %>
+                          <div class="cell-progress">
+                            <span class="cell-progress__value"><%= classItem.attendance.percentage %>% <small class="text-<%= classPerf.className %>"><%= classPerf.label %></small></span>
+                            <span class="progress progress--<%= classPerf.className %>"><span style="width: <%= classItem.attendance.percentage %>%;"></span></span>
+                          </div>
+                          <span class="cell-sub"><%= classItem.attendance.attended %> of <%= classItem.attendance.total %> attended</span>
+                        <% } else { %>
+                          <span class="badge badge--neutral">Not marked yet</span>
+                        <% } %>
+                      </td>
+                      <td data-label="Status">
+                        <span class="badge <%= badgeClass %>"><%= classStatusLabel(classItem.status) %></span>
+                      </td>
+                      <td data-label="Actions" class="cell-action">
+                        <div class="row-actions">
+                          <% if (classItem.status !== 'cancelled') { %>
+                            <a class="btn btn--soft btn--xs" href="/classes/<%= classItem._id %>/attendance">
+                              <%= classItem.attendance.total > 0 ? 'Update' : 'Mark' %> <%- icon('arrowRight', 13) %>
+                            </a>
+                          <% } %>
+                          <a class="icon-button icon-button--sm" href="/classes/<%= classItem._id %>/edit" aria-label="Edit <%= classItem.subject %>" title="Edit class"><%- icon('edit', 16) %></a>
+                          <form action="/classes/<%= classItem._id %>/delete" method="POST" data-confirm="Delete this <%= classItem.subject %> class on <%= formatDate(classItem.date, 'medium') %>? Its attendance records will also be removed.">
+                            <%- include('../partials/csrf') %>
+                            <button class="icon-button icon-button--sm icon-button--danger" type="submit" aria-label="Delete <%= classItem.subject %>" title="Delete class"><%- icon('trash', 16) %></button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <p>
+                Showing <strong><%= ((pagination.page - 1) * pagination.limit) + 1 %></strong>–<strong><%= Math.min(pagination.page * pagination.limit, pagination.total) %></strong>
+                of <strong><%= pagination.total %></strong> <%= pluralize(pagination.total, 'class', 'classes') %>
+              </p>
+              <%- include('../partials/pagination', { basePath: '/classes' }) %>
+            </div>
+          <% } else { %>
+            <div class="empty-state">
+              <span class="empty-state__icon empty-state__icon--peach"><%- icon('classes', 30) %></span>
+              <h3>No classes found</h3>
+              <p>
+                <% if (filters.search || filters.department || filters.status) { %>
+                  No classes match these filters. Try clearing them or schedule a new class.
+                <% } else { %>
+                  Schedule your first class session and start marking attendance.
+                <% } %>
+              </p>
+              <div class="empty-state__actions">
+                <% if (filters.search || filters.department || filters.status) { %>
+                  <a class="btn btn--secondary btn--sm" href="/classes">Clear filters</a>
+                <% } %>
+                <a class="btn btn--primary btn--sm" href="/classes/new"><%- icon('plus', 15) %> Schedule class</a>
+              </div>
+            </div>
+          <% } %>
+        </section>
+      </main>
+
+      <%- include('../partials/app-end') %>

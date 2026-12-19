@@ -1,0 +1,646 @@
+/* ==========================================================================
+   Attendly · pages.css
+   Student profile, attendance marking, reports and settings.
+   ========================================================================== */
+
+/* Student profile --------------------------------------------------------- */
+.profile-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 28px;
+  background: linear-gradient(120deg, #ffffff 0%, #f8f8ff 100%);
+}
+
+.profile-hero__main {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.profile-hero__info {
+  min-width: 0;
+}
+
+.profile-hero__name {
+  margin: 10px 0 3px;
+  font-size: clamp(1.4rem, 2.2vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.profile-hero__roll {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 0.77rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.profile-hero__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 12px;
+  font-size: 0.79rem;
+  color: var(--ink-soft);
+}
+
+.profile-hero__contact a,
+.profile-hero__contact span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-hero__contact a:hover {
+  color: var(--primary-700);
+}
+
+.profile-hero__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-hero__actions form {
+  display: inline-flex;
+}
+
+.subject-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 24px 24px;
+}
+
+.subject-row {
+  min-width: 0;
+}
+
+.subject-row__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.subject-row__top strong {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.subject-row__meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+
+.subject-row__pct {
+  flex: none;
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.mix-bar {
+  display: flex;
+  height: 14px;
+  margin: 22px 24px 0;
+  border-radius: 999px;
+  background: #eef0f6;
+  overflow: hidden;
+}
+
+.mix-bar__present { background: #45ac86; }
+.mix-bar__late { background: #e4aa45; }
+.mix-bar__absent { background: #e1737e; }
+
+.mix-legend {
+  margin: 14px 24px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mix-legend li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.8rem;
+}
+
+.mix-legend li:last-child {
+  border-bottom: 0;
+}
+
+.mix-legend li > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.mix-legend strong {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.mix-legend small {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Attendance marking ------------------------------------------------------ */
+.attendance-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding: 26px 28px;
+  background: linear-gradient(120deg, #ffffff 0%, #f7f7ff 58%, #edf6ff 100%);
+}
+
+.attendance-hero__main {
+  min-width: 0;
+}
+
+.attendance-hero__title {
+  margin: 12px 0 0;
+  font-size: clamp(1.4rem, 2.4vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.attendance-hero__topic {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.attendance-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 16px;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.attendance-hero__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.attendance-hero__meta .icon {
+  color: var(--muted);
+}
+
+.attendance-hero__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  flex: none;
+}
+
+.attendance-hero__count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.attendance-hero__count strong {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+
+.attendance-hero__count span {
+  max-width: 90px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.attendance-hint {
+  align-items: center;
+}
+
+.attendance-toolbar {
+  position: sticky;
+  top: 82px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 11px 14px 11px 16px;
+  border-radius: 18px;
+  box-shadow: 0 12px 28px -22px rgba(31, 41, 55, 0.42);
+}
+
+.attendance-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.count-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #98a2b3;
+  flex: none;
+}
+
+.count-pill strong {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.count-pill--present { background: #f3fbf8; border-color: #d5efe4; color: #24785d; }
+.count-pill--present i { background: var(--mint); }
+.count-pill--late { background: #fffaf0; border-color: #f3e2c0; color: #956410; }
+.count-pill--late i { background: #dfa233; }
+.count-pill--absent { background: #fff6f7; border-color: #f7d9dd; color: #ad4350; }
+.count-pill--absent i { background: var(--rose); }
+.count-pill--unmarked { background: #f7f8fb; border-color: var(--line); }
+.count-pill--unmarked i { background: #98a2b3; }
+
+.attendance-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.attendance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.attendance-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.1fr) auto minmax(150px, 0.9fr);
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid transparent;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.attendance-row:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.attendance-row[data-status='present'] { border-left-color: #5bbd99; }
+.attendance-row[data-status='late'] { border-left-color: #e8ae48; }
+.attendance-row[data-status='absent'] { border-left-color: #e27a85; background: #fffafa; }
+.attendance-row[data-status='unmarked'] { border-left-color: #c5cbd8; background: #fcfcfe; }
+
+.attendance-row.is-missing {
+  border-color: #ea9aa3;
+  border-left-color: var(--rose);
+  background: #fff7f8;
+  box-shadow: 0 0 0 3px rgba(213, 92, 104, 0.12);
+}
+
+.attendance-row__student {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.attendance-row__number {
+  width: 18px;
+  flex: none;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted-light);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.attendance-row__who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.attendance-row__who strong {
+  overflow: hidden;
+  font-size: 0.83rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.attendance-row__who span {
+  font-size: 0.69rem;
+  color: var(--muted);
+}
+
+.saved-tag {
+  flex: none;
+  margin-left: 2px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  background: #f0f2f7;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.attendance-row__status {
+  display: inline-flex;
+  justify-self: start;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f5f6fa;
+}
+
+.choice {
+  position: relative;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 0.73rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.choice:hover span {
+  color: var(--ink);
+}
+
+.choice input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.choice input:checked + span {
+  background: #fff;
+  box-shadow: 0 2px 7px rgba(20, 30, 55, 0.1);
+}
+
+.choice--present input:checked + span {
+  border-color: #c2e8d7;
+  background: #e7f8f0;
+  color: #1c7457;
+}
+
+.choice--late input:checked + span {
+  border-color: #f1d9ac;
+  background: #fff4df;
+  color: #91600e;
+}
+
+.choice--absent input:checked + span {
+  border-color: #f3cad0;
+  background: #ffe9ec;
+  color: #b13d4a;
+}
+
+.attendance-row__note input {
+  width: 100%;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background-color: var(--surface-soft);
+  font-size: 0.76rem;
+}
+
+.attendance-submit {
+  position: sticky;
+  bottom: 14px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  box-shadow: 0 18px 38px -24px rgba(31, 41, 55, 0.45);
+}
+
+.attendance-submit p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.79rem;
+  color: var(--muted);
+}
+
+.attendance-submit p .icon {
+  color: var(--mint);
+}
+
+.attendance-submit p strong {
+  color: var(--ink);
+}
+
+.attendance-submit__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Reports ----------------------------------------------------------------- */
+.print-header {
+  display: none;
+}
+
+.report-card .card__head {
+  align-items: center;
+}
+
+.report-footnote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 15px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-soft);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.report-footnote p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+
+.report-footnote .icon {
+  margin-top: 2px;
+}
+
+.report-footnote__brand {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Settings ---------------------------------------------------------------- */
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 22px;
+}
+
+.settings-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.settings-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.settings-aside .tip-card {
+  padding: 22px;
+}
+
+.account-card {
+  padding: 22px;
+}
+
+.account-card__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.account-card__top > div {
+  min-width: 0;
+}
+
+.account-card__top h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.account-card__top p {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.account-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 17px 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.account-meta div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.account-meta dt {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.account-meta dd {
+  margin: 0;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink-soft);
+}

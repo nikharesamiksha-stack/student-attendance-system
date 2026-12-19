@@ -1,0 +1,475 @@
+/* ==========================================================================
+   Attendly · responsive.css
+   Tablet and mobile adjustments. Desktop styles come first (mobile-friendly
+   overrides only), so everything stays easy to predict.
+   ========================================================================== */
+
+/* Large laptops ------------------------------------------------------------ */
+@media (max-width: 1240px) {
+  .welcome-card__art {
+    flex-basis: 260px;
+    width: 260px;
+  }
+
+  .welcome-chip--top {
+    right: 6px;
+  }
+
+  .welcome-chip--bottom {
+    right: 58px;
+  }
+}
+
+/* Small laptops / landscape tablets --------------------------------------- */
+@media (max-width: 1120px) {
+  .grid--dashboard,
+  .grid--wide-left {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-aside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tablets / collapsed sidebar --------------------------------------------- */
+@media (max-width: 1024px) {
+  .app-main {
+    margin-left: 0;
+  }
+
+  .sidebar {
+    width: min(300px, 86vw);
+    transform: translateX(-102%);
+    transition: transform 0.28s var(--ease);
+    box-shadow: 24px 0 60px -34px rgba(20, 28, 52, 0.55);
+    visibility: hidden;
+  }
+
+  .sidebar.is-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .sidebar__close {
+    display: inline-grid;
+  }
+
+  .topbar__menu {
+    display: inline-grid;
+    background: #fff;
+    border-color: var(--line);
+  }
+
+  body.sidebar-open {
+    overflow: hidden;
+  }
+
+  body.sidebar-open .sidebar-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .topbar,
+  .page,
+  .app-footer {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+}
+
+/* Auth page: stack the form under a compact intro -------------------------- */
+@media (max-width: 980px) {
+  .auth {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100vh;
+  }
+
+  .auth__showcase {
+    display: none;
+  }
+
+  .auth__panel {
+    position: relative;
+    align-items: flex-start;
+    padding: 34px 24px 44px;
+    background:
+      radial-gradient(760px 380px at 100% 0%, #eef0ff 0%, transparent 62%),
+      radial-gradient(640px 360px at 0% 100%, #e9f7f1 0%, transparent 60%),
+      #fff;
+  }
+
+  .auth__mobile-brand {
+    display: inline-flex;
+  }
+
+  .auth__heading h2 {
+    font-size: 1.72rem;
+  }
+
+  .welcome-card__art {
+    display: none;
+  }
+
+  .welcome-card {
+    min-height: 0;
+  }
+
+  .settings-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-aside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .attendance-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 10px;
+  }
+
+  .attendance-row__note {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Small tablets ----------------------------------------------------------- */
+@media (max-width: 760px) {
+  .topbar {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .topbar__cta span {
+    display: none;
+  }
+
+  .topbar__cta {
+    width: 38px;
+    padding: 0;
+  }
+
+  .user-chip {
+    padding-right: 5px;
+  }
+
+  .user-chip__text {
+    display: none;
+  }
+
+  .topbar__crumb {
+    display: none;
+  }
+
+  .topbar__title {
+    font-size: 1.12rem;
+  }
+
+  .page {
+    gap: 18px;
+    padding: 18px 16px 28px;
+  }
+
+  .app-footer {
+    padding: 12px 16px 22px;
+  }
+
+  .page-heading__title {
+    font-size: 1.34rem;
+  }
+
+  .card__head {
+    padding: 20px 18px 0;
+  }
+
+  .card__head--padded {
+    padding-bottom: 16px;
+  }
+
+  .form-card {
+    padding: 20px 18px;
+  }
+
+  .tip-card,
+  .snapshot-card {
+    padding: 20px 18px;
+  }
+
+  .schedule-list,
+  .attention-list,
+  .dept-list,
+  .subject-list,
+  .mix-legend {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .mix-bar,
+  .mix-legend {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .mix-legend {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .chart-card {
+    padding: 20px 18px 16px;
+  }
+
+  .bar-chart {
+    gap: 7px;
+    height: 224px;
+  }
+
+  .bar-chart__day small {
+    display: none;
+  }
+
+  .form-aside,
+  .settings-aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-bar > select {
+    flex: 1 1 130px;
+  }
+
+  .filter-bar__actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .filter-bar__actions .btn {
+    flex: 1;
+  }
+
+  .report-filters__actions {
+    width: 100%;
+  }
+
+  .report-filters__actions .btn {
+    flex: 1;
+  }
+
+  .profile-hero,
+  .attendance-hero {
+    padding: 20px 18px;
+  }
+
+  .profile-hero__main {
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .attendance-hero__side {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .notice--rose {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .notice--rose .btn {
+    margin-left: 34px;
+  }
+
+  .callout {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .table-footer {
+    padding: 13px 16px;
+  }
+}
+
+/* Phones ------------------------------------------------------------------ */
+@media (max-width: 560px) {
+  .stats-grid,
+  .grid--halves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-grid--2,
+  .form-grid--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Keep filter dropdown labels readable in the two-column phone layout. */
+  .filter-bar__search {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .filter-bar > select {
+    flex: 1 1 calc(50% - 5px);
+    min-width: 0;
+    padding-left: 11px;
+    padding-right: 26px;
+    font-size: 0.8rem;
+  }
+
+  .welcome-card {
+    padding: 22px 18px;
+  }
+
+  .welcome-card__title {
+    font-size: 1.42rem;
+  }
+
+  .welcome-card__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .stat-card {
+    padding: 17px 16px 15px;
+  }
+
+  .stat-card__value {
+    font-size: 1.72rem;
+  }
+
+  .donut {
+    width: 158px;
+    height: 158px;
+  }
+
+  .donut__hole {
+    width: 114px;
+    height: 114px;
+  }
+
+  .schedule-item {
+    flex-wrap: wrap;
+  }
+
+  .schedule-item__time {
+    flex: 0 0 auto;
+    flex-direction: row;
+    gap: 5px;
+    padding: 5px 9px;
+  }
+
+  .schedule-item__action {
+    width: 100%;
+    padding-left: 0;
+  }
+
+  .attendance-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .attendance-row__status {
+    justify-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .choice span {
+    width: 100%;
+    padding: 8px 4px;
+    font-size: 0.7rem;
+  }
+
+  .attendance-toolbar {
+    top: 66px;
+    padding: 10px 10px 10px 12px;
+  }
+
+  .attendance-toolbar__actions {
+    width: 100%;
+  }
+
+  .attendance-toolbar__actions .btn {
+    flex: 1;
+  }
+
+  .attendance-submit {
+    padding: 13px;
+  }
+
+  .attendance-submit__actions {
+    width: 100%;
+  }
+
+  .attendance-submit__actions .btn {
+    flex: 1;
+  }
+
+  .form-actions {
+    justify-content: stretch;
+  }
+
+  .form-actions .btn,
+  .form-actions__group {
+    flex: 1 1 auto;
+  }
+
+  .form-actions__group .btn {
+    flex: 1;
+  }
+
+  .page-heading__actions {
+    width: 100%;
+  }
+
+  .page-heading__actions .btn {
+    flex: 1;
+  }
+
+  .demo-card__details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .error-card {
+    padding: 30px 20px;
+  }
+
+  .error-card h1 {
+    font-size: 1.4rem;
+  }
+}
+
+/* Very small phones -------------------------------------------------------- */
+@media (max-width: 380px) {
+  .demo-card__fill {
+    width: 100%;
+  }
+
+  .btn--lg {
+    padding: 0 16px;
+    font-size: 0.86rem;
+  }
+
+  .avatar--xl {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    font-size: 1.2rem;
+  }
+}

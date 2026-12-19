@@ -1,0 +1,167 @@
+<%- include('../partials/head') %>
+<body class="app-body">
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <div class="app-main">
+      <%- include('../partials/topbar') %>
+
+      <main class="page" id="main">
+        <%- include('../partials/flash') %>
+
+        <div class="page-heading">
+          <div>
+            <p class="page-heading__eyebrow">Student directory</p>
+            <h2 class="page-heading__title">Everyone in one place</h2>
+            <p class="page-heading__text">Add students, keep their details up to date and see who needs a little nudge.</p>
+          </div>
+          <div class="page-heading__actions">
+            <a class="btn btn--secondary btn--sm" href="/students/export?<%= buildQueryString(filters) %>">
+              <%- icon('download', 16) %> Export CSV
+            </a>
+            <a class="btn btn--primary btn--sm" href="/students/new">
+              <%- icon('plus', 16) %> Add student
+            </a>
+          </div>
+        </div>
+
+        <div class="mini-stats" aria-label="Student totals">
+          <span class="mini-stat"><i class="mini-stat__dot mini-stat__dot--indigo"></i><strong><%= counts.all %></strong> total</span>
+          <span class="mini-stat"><i class="mini-stat__dot mini-stat__dot--mint"></i><strong><%= counts.active %></strong> active</span>
+          <span class="mini-stat"><i class="mini-stat__dot mini-stat__dot--slate"></i><strong><%= counts.inactive %></strong> inactive</span>
+        </div>
+
+        <section class="card filter-card" aria-label="Filter students">
+          <form class="filter-bar" method="GET" action="/students">
+            <div class="filter-bar__search">
+              <span class="filter-bar__search-icon"><%- icon('search', 17) %></span>
+              <input type="search" name="search" value="<%= filters.search %>" placeholder="Search name, roll number or email" aria-label="Search students">
+            </div>
+            <select name="department" aria-label="Filter by department">
+              <option value="">All departments</option>
+              <% departments.forEach(function (dept) { %>
+                <option value="<%= dept %>" <%= filters.department === dept ? 'selected' : '' %>><%= dept %></option>
+              <% }); %>
+            </select>
+            <select name="year" aria-label="Filter by year">
+              <option value="">All years</option>
+              <% years.forEach(function (year) { %>
+                <option value="<%= year %>" <%= filters.year === year ? 'selected' : '' %>>Year <%= year %></option>
+              <% }); %>
+            </select>
+            <select name="section" aria-label="Filter by section">
+              <option value="">All sections</option>
+              <% sections.forEach(function (section) { %>
+                <option value="<%= section %>" <%= filters.section === section ? 'selected' : '' %>>Section <%= section %></option>
+              <% }); %>
+            </select>
+            <select name="status" aria-label="Filter by status">
+              <option value="">Any status</option>
+              <option value="active" <%= filters.status === 'active' ? 'selected' : '' %>>Active</option>
+              <option value="inactive" <%= filters.status === 'inactive' ? 'selected' : '' %>>Inactive</option>
+            </select>
+            <div class="filter-bar__actions">
+              <button class="btn btn--primary btn--sm" type="submit"><%- icon('filter', 15) %> Apply</button>
+              <% if (filters.search || filters.department || filters.year || filters.section || filters.status) { %>
+                <a class="btn btn--ghost btn--sm" href="/students">Clear</a>
+              <% } %>
+            </div>
+          </form>
+        </section>
+
+        <section class="card card--table">
+          <% if (rows.length) { %>
+            <div class="table-wrap">
+              <table class="table table--students">
+                <thead>
+                  <tr>
+                    <th scope="col">Student</th>
+                    <th scope="col">Roll no</th>
+                    <th scope="col">Department</th>
+                    <th scope="col">Year &amp; section</th>
+                    <th scope="col">Attendance</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% rows.forEach(function (student) { %>
+                    <% const perf = student.performance; %>
+                    <tr>
+                      <td data-label="Student">
+                        <div class="person-cell">
+                          <span class="avatar avatar--md avatar--tone-<%= avatarTone(student.name) %>" aria-hidden="true"><%= initials(student.name) %></span>
+                          <span class="person-cell__info">
+                            <a class="cell-link" href="/students/<%= student._id %>"><%= student.name %></a>
+                            <span class="cell-sub"><%= student.email %></span>
+                          </span>
+                        </div>
+                      </td>
+                      <td data-label="Roll no"><span class="code-chip"><%= student.rollNo %></span></td>
+                      <td data-label="Department"><span class="cell-strong"><%= student.department %></span></td>
+                      <td data-label="Year & section">
+                        <span class="cell-strong">Year <%= student.year %></span>
+                        <span class="cell-sub">Section <%= student.section %></span>
+                      </td>
+                      <td data-label="Attendance">
+                        <% if (student.stats.total > 0) { %>
+                          <div class="cell-progress">
+                            <span class="cell-progress__value"><%= student.stats.percentage %>% <small class="text-<%= perf.className %>"><%= perf.label %></small></span>
+                            <span class="progress progress--<%= perf.className %>"><span style="width: <%= student.stats.percentage %>%;"></span></span>
+                          </div>
+                          <span class="cell-sub"><%= student.stats.attended %> / <%= student.stats.total %> classes attended</span>
+                        <% } else { %>
+                          <span class="badge badge--neutral">No records yet</span>
+                        <% } %>
+                      </td>
+                      <td data-label="Status">
+                        <span class="badge <%= student.status === 'active' ? 'badge--mint' : 'badge--neutral' %>">
+                          <i class="badge__dot"></i><%= student.status === 'active' ? 'Active' : 'Inactive' %>
+                        </span>
+                      </td>
+                      <td data-label="Actions" class="cell-action">
+                        <div class="row-actions">
+                          <a class="icon-button icon-button--sm" href="/students/<%= student._id %>" aria-label="View <%= student.name %>" title="View profile"><%- icon('eye', 16) %></a>
+                          <a class="icon-button icon-button--sm" href="/students/<%= student._id %>/edit" aria-label="Edit <%= student.name %>" title="Edit student"><%- icon('edit', 16) %></a>
+                          <form action="/students/<%= student._id %>/delete" method="POST" data-confirm="Remove <%= student.name %>? This will also delete all of their attendance records.">
+                            <%- include('../partials/csrf') %>
+                            <button class="icon-button icon-button--sm icon-button--danger" type="submit" aria-label="Delete <%= student.name %>" title="Delete student"><%- icon('trash', 16) %></button>
+                          </form>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <p>
+                Showing <strong><%= ((pagination.page - 1) * pagination.limit) + 1 %></strong>–<strong><%= Math.min(pagination.page * pagination.limit, pagination.total) %></strong>
+                of <strong><%= pagination.total %></strong> <%= pluralize(pagination.total, 'student') %>
+              </p>
+              <%- include('../partials/pagination', { basePath: '/students' }) %>
+            </div>
+          <% } else { %>
+            <div class="empty-state">
+              <span class="empty-state__icon empty-state__icon--indigo"><%- icon('students', 30) %></span>
+              <h3>No students found</h3>
+              <p>
+                <% if (filters.search || filters.department || filters.year || filters.section || filters.status) { %>
+                  Try a different search or clear the filters to see everyone.
+                <% } else { %>
+                  Add your first student to begin building the attendance register.
+                <% } %>
+              </p>
+              <div class="empty-state__actions">
+                <% if (filters.search || filters.department || filters.year || filters.section || filters.status) { %>
+                  <a class="btn btn--secondary btn--sm" href="/students">Clear filters</a>
+                <% } %>
+                <a class="btn btn--primary btn--sm" href="/students/new"><%- icon('plus', 15) %> Add student</a>
+              </div>
+            </div>
+          <% } %>
+        </section>
+      </main>
+
+      <%- include('../partials/app-end') %>

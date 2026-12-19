@@ -1,0 +1,21 @@
+/* ==========================================================================
+   Attendly · style.css
+   Single entry stylesheet loaded by every page. It simply pulls in the
+   smaller files so each concern stays easy to find and edit:
+
+   base.css       → colours, fonts, buttons, badges, alerts
+   layout.css     → app shell, sidebar, top bar, login page
+   components.css → cards, forms, tables, filters, pagination
+   dashboard.css  → welcome banner, stats, charts, schedule
+   pages.css      → student profile, attendance marking, reports, settings
+   responsive.css → tablet and mobile adjustments
+   print.css      → clean printed reports
+   ========================================================================== */
+
+@import url('./base.css');
+@import url('./components.css');
+@import url('./layout.css');
+@import url('./dashboard.css');
+@import url('./pages.css');
+@import url('./responsive.css');
+@import url('./print.css');

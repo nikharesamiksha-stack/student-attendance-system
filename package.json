@@ -1,0 +1,49 @@
+{
+  "name": "student-attendance-system",
+  "version": "1.0.0",
+  "description": "A complete student attendance management system built with Node.js, Express, MongoDB and EJS.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "dev:memory": "cross-env USE_MEMORY_DB=true SEED_DEMO=true MONGOMS_VERSION=7.0.24 nodemon server.js",
+    "seed:demo": "node scripts/seedDemo.js",
+    "test:smoke": "node scripts/smokeTest.js"
+  },
+  "keywords": [
+    "attendance",
+    "student",
+    "express",
+    "mongodb",
+    "nodejs"
+  ],
+  "author": "Samiksha Nikhare",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "overrides": {
+    "nodemon": {
+      "minimatch": "^11.0.19"
+    }
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "compression": "^1.8.1",
+    "connect-flash": "^0.1.1",
+    "connect-mongo": "^6.0.0",
+    "dotenv": "^17.2.3",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.1.0",
+    "express-session": "^1.18.2",
+    "helmet": "^8.1.0",
+    "method-override": "^3.0.0",
+    "mongoose": "^9.13.6"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "mongodb-memory-server": "^12.1.0",
+    "nodemon": "^3.1.10"
+  }
+}
